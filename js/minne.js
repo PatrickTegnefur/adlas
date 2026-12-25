@@ -4,7 +4,7 @@
    Varje plats har ett steg. Rätt på första försöket flyttar upp ett steg, fel flyttar ned till början.
    Ju högre steg, desto längre tid tills platsen kommer tillbaka. */
 /* Länder, huvudstäder och flaggor är samma på alla kartor, så Turkiet övat i Europa räknas även i Asien.
-   Hav, floder och berg (och alla rekord) hör till en viss karta. Europa saknar tillägg, för den kartan fanns först. */
+   Städer, hav, floder, berg och öar (och alla rekord) hör till en viss karta. Europa saknar tillägg, för den kartan fanns först. */
 const minnesTyp = (typ, perKarta) => (KARTA.kod === 'eu' || (arStat(typ) && !perKarta) ? typ : `${KARTA.kod}:${typ}`);
 
 const Minne = (() => {

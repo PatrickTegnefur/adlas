@@ -1,20 +1,20 @@
 /* Startvyn: det man möter när länken inte innehåller någon övning. Färdiga övningar på bildkort, och vägen till att skapa egna.
    Kartbilderna och jordgloben finns i startbilder.js, gjord av skapa-startbilder.py. */
 const Startvy = (() => {
-  const STAT = [['lander', 'Länder'], ['stader', 'Huvudstäder'], ['flaggor', 'Flaggor']];
-  const NATUR = [['hav', 'Hav'], ['floder', 'Floder'], ['berg', 'Berg']];
+  const STAT = [['lander', 'Länder'], ['stader', 'Huvudstäder'], ['flaggor', 'Flaggor']], STAD = ['orter', 'Städer'];
+  const NATUR = [['hav', 'Hav'], ['floder', 'Floder'], ['berg', 'Berg'], ['oar', 'Öar']];
   /* nal: var kartnålen står på bilden, som är 320 gånger 170 */
   const KORT = [
-    { namn: 'Sverige', karta: 'se', filter: 'nara', nal: [167, 112], ova: [['landskap', 'Landskap'], ['lan', 'Län'], ['orter', 'Städer'], ['sjoar', 'Sjöar'], ['floder', 'Älvar och åar'], ['berg', 'Berg']] },
-    { namn: 'Norden', karta: 'no', filter: 'nara', nal: [215, 108], ova: [...STAT, ['orter', 'Städer'], ['sjoar', 'Sjöar'], ['hav', 'Hav'], ['floder', 'Älvar'], ['berg', 'Berg']] },
-    { namn: 'Europa', karta: 'eu', filter: 'nara', nal: [176, 112], ova: [...STAT, ...NATUR] },
-    { namn: 'Hela världen', karta: 'va', filter: 'varlden', nal: [172, 90], ova: [['varldsdelar', 'Världsdelar'], ...STAT, ...NATUR] },
-    { namn: 'Afrika', karta: 'af', filter: 'varlden', nal: [172, 82], ova: [...STAT, ...NATUR] },
-    { namn: 'Asien', karta: 'as', filter: 'varlden', nal: [186, 92], ova: [...STAT, ...NATUR] },
-    { namn: 'Nordamerika', karta: 'na', filter: 'varlden', nal: [150, 110], ova: [...STAT, ...NATUR] },
+    { namn: 'Sverige', karta: 'se', filter: 'nara', nal: [167, 112], ova: [['landskap', 'Landskap'], ['lan', 'Län'], ['orter', 'Städer'], ['sjoar', 'Sjöar'], ['floder', 'Älvar och åar'], ['berg', 'Berg'], ['oar', 'Öar']] },
+    { namn: 'Norden', karta: 'no', filter: 'nara', nal: [215, 108], ova: [...STAT, ['orter', 'Städer'], ['sjoar', 'Sjöar'], ['hav', 'Hav'], ['floder', 'Älvar'], ['berg', 'Berg'], ['oar', 'Öar']] },
+    { namn: 'Europa', karta: 'eu', filter: 'nara', nal: [176, 112], ova: [...STAT, STAD, ...NATUR] },
+    { namn: 'Hela världen', karta: 'va', filter: 'varlden', nal: [172, 90], ova: [['varldsdelar', 'Världsdelar'], ...STAT, STAD, ...NATUR] },
+    { namn: 'Afrika', karta: 'af', filter: 'varlden', nal: [172, 82], ova: [...STAT, STAD, ...NATUR] },
+    { namn: 'Asien', karta: 'as', filter: 'varlden', nal: [186, 92], ova: [...STAT, STAD, ...NATUR] },
+    { namn: 'Nordamerika', karta: 'na', filter: 'varlden', nal: [150, 110], ova: [...STAT, STAD, ...NATUR] },
     { namn: 'USA', karta: 'us', filter: 'varlden', nal: [178, 72], ova: [['delstater', 'Delstater'], ['statshuvudstader', 'Huvudstäder'], ['orter', 'Städer']] },
-    { namn: 'Sydamerika', karta: 'sa', filter: 'varlden', nal: [172, 70], ova: [...STAT, ...NATUR] },
-    { namn: 'Oceanien', karta: 'oc', filter: 'varlden', nal: [116, 104], ova: [...STAT, ...NATUR] },
+    { namn: 'Sydamerika', karta: 'sa', filter: 'varlden', nal: [172, 70], ova: [...STAT, STAD, ...NATUR] },
+    { namn: 'Oceanien', karta: 'oc', filter: 'varlden', nal: [116, 104], ova: [...STAT, STAD, ...NATUR] },
     { namn: 'Plattor och vulkaner', karta: 'va', filter: 'teman', bild: 'vulkan', ova: [['plattor', 'Jordplattor'], ['granser', 'Plattgränser'], ['vulkaner', 'Vulkaner'], ['jordbavningar', 'Jordbävningar'], ['sarbara', 'Torka, översvämning och storm']] },
     { namn: 'Koordinater och tid', karta: 'va', filter: 'teman', bild: 'gradnat', ova: [['gradlinjer', 'Ekvatorn och vändkretsarna'], ['koordinater', 'Koordinater'], ['tider', 'Tidszoner']] },
     { namn: 'EU, Nato och Norden', karta: 'eu', filter: 'teman', bild: 'stjarnor', ova: [['medlem', 'Europa'], ['medlem', 'Världen', 'va']] },

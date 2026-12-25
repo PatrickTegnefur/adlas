@@ -62,6 +62,7 @@ function bytKarta(kod) {
     flagga: `flaggor/${l.id.toLowerCase()}.svg`, info: l.om || (l.stad ? `Huvudstad: ${l.stad}` : '') }));
   const oknar = KARTA.berg.some(b => b.oken), arSjo = p => ['Stora sjöar', 'Fler sjöar'].includes(p.grupp);
   const vatten = KARTA.hav.map(p => ({ ...p, form: arSjo(p) ? 'sjo' : 'hav' })), sjoar = !nara && KARTA.hav.some(arSjo);
+  const halvoar = (KARTA.oar || []).some(p => p.grupp === 'Halvöar');
   TYPER = {
     ...(KARTA.varldsdelar && { varldsdelar: { knapp: 'Världsdelar', titel: 'Världsdelar', antal: ['världsdel vald', 'världsdelar valda'], fraga: 'Vad heter världsdelen?',
       blad: 'Skriv världsdelens nummer på rätt plats på kartan.', platser: KARTA.varldsdelar.map(p => ({ ...p, form: 'land' })) } }),
@@ -98,6 +99,8 @@ function bytKarta(kod) {
     berg: { knapp: oknar ? 'Berg och öknar' : 'Berg', titel: `${oknar ? 'Berg och öknar' : 'Berg'} ${i}`, antal: oknar ? ['område valt', 'berg och öknar valda'] : ['berg valt', 'berg valda'],
       fraga: oknar ? 'Vad heter det markerade berget eller området?' : 'Vad heter det markerade berget eller bergsområdet?',
       blad: 'Skriv numret på rätt område eller vid rätt bergstopp på kartan.', platser: KARTA.berg.map(p => ({ ...p, form: p.topp ? 'prick' : 'berg' })) },
+    ...(KARTA.oar && { oar: { knapp: halvoar ? 'Öar och halvöar' : 'Öar', titel: `${halvoar ? 'Öar och halvöar' : 'Öar'} ${i}`, antal: ['ö vald', 'öar valda'],
+      fraga: halvoar ? 'Vad heter ön eller halvön?' : 'Vad heter ön?', blad: `Skriv numret på rätt ö${halvoar ? ' eller halvö' : ''} på kartan.`, platser: KARTA.oar.map(p => ({ ...p, form: 'berg' })) } }),
     ...(KARTA.plattor && {
       plattor: { knapp: 'Jordplattor', titel: 'Jordens plattor', antal: ['platta vald', 'plattor valda'], fraga: 'Vad heter plattan?',
         blad: 'Skriv plattans nummer på rätt plats på kartan.', platser: KARTA.plattor.map(p => ({ ...p, form: 'platta' })) },
@@ -127,7 +130,7 @@ function bytKarta(kod) {
 }
 
 /* Grupper som läraren får lägga till själv */
-const INTE_FORVALDA = ['Småstater', 'Små önationer', 'Självstyrande område', 'Mindre bergsområden', 'Fler städer', 'Fler sjöar'];
+const INTE_FORVALDA = ['Småstater', 'Små önationer', 'Självstyrande område', 'Mindre bergsområden', 'Fler städer', 'Fler sjöar', 'Mindre öar'];
 
 const arLand = typ => ['lander', 'flaggor', 'varldsdelar', 'landskap', 'lan', 'delstater'].includes(typ);     // hela landytor går att klicka på
 const arStat = typ => ['lander', 'stader', 'flaggor'].includes(typ);          // samma koder: land, huvudstad och flagga hör ihop
@@ -140,14 +143,14 @@ const arLinje = typ => ['floder', 'granser', 'gradlinjer'].includes(typ);     //
 /* Läraren väljer först ett område. kartor: där det finns något att öva på. med: vilka typer som hör dit. */
 const OMRADEN = {
   lander: { namn: 'Länder och städer', kartor: Object.keys(KARTNAMN), med: typ => !arNatur(typ) && typ !== 'medlem' },
-  natur: { namn: 'Hav, floder och berg', kartor: Object.keys(KARTNAMN).filter(k => k !== 'us'), med: typ => arNatur(typ) && !arRisk(typ) && !arGrad(typ) },
+  natur: { namn: 'Hav, berg och öar', kartor: Object.keys(KARTNAMN).filter(k => k !== 'us'), med: typ => arNatur(typ) && !arRisk(typ) && !arGrad(typ) },
   jorden: { namn: 'Plattor och sårbara platser', kartor: ['va'], med: typ => arRisk(typ) },
   gradnat: { namn: 'Gradnät och tid', kartor: ['va'], med: typ => arGrad(typ) },
   samhalle: { namn: 'EU, Nato och Norden', kartor: ['eu', 'va'], med: typ => typ === 'medlem' }
 };
 const omradeFor = typ => Object.keys(OMRADEN).find(o => OMRADEN[o].med(typ));
 const lagenFor = typ => TYPER[typ].lagen || Object.keys(LAGEN);
-const arNatur = typ => ['hav', 'sjoar', 'floder', 'berg'].includes(typ) || arRisk(typ) || arGrad(typ);
+const arNatur = typ => ['hav', 'sjoar', 'floder', 'berg', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ);
 /* Det som ritas ut som hjälp i bakgrunden: plattgränser, gradnät eller tidszoner */
 const HJALPLINJER = { plattgrans: ['Gräns mellan plattor', medPlattor], gradnat: ['Var trettionde grad', typ => typ === 'koordinater'],
   tidsnat: ['Var femtonde grad, en timme per steg', typ => typ === 'tider'] };
