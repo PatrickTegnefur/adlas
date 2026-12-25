@@ -1,0 +1,10 @@
+/* Det som alla sidor i kartAD har gemensamt utöver PT Design 2.0 (pt.css) */
+.falt { width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 300 1rem var(--font-body); }
+.block:not([hidden]) ~ .block { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+[hidden] { display: none !important; }
+
+/* Pilen i länkar, och vägen tillbaka till startvyn */
+.pil { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--studs); }
+.pt .tillbaka { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text); font-weight: 500; }
+.tillbaka .pil { width: 20px; height: 20px; transform: scaleX(-1); }
+.pt a.tillbaka:hover > .pil { transform: scaleX(-1) translateX(4px); }
