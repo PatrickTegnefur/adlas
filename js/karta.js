@@ -223,15 +223,13 @@ function blad(u, facit) {
   /* Flaggorna blandas (men lika varje gång), annars avslöjar bokstavsordningen svaren */
   const ids = flaggor ? [...u.urval].sort((a, b) => blandtal(a) - blandtal(b)) : iNamnordning(typ, u.urval);
   const div = document.createElement('section'); div.className = 'blad';
-  if (KARTA.bredd / KARTA.hojd > 1.6) div.classList.add('bred');       // världskartan: listan hamnar under kartan
-  if (KARTA.hojd > 1.2 * KARTA.bredd) div.classList.add('hog');         // Sverige: stående papper med listan under kartan
   const huvud = document.createElement('div'); huvud.className = 'bladhuvud';
   const h = document.createElement('h2'); h.textContent = titel + (facit ? ' – facit' : '');
   huvud.append(h);
   if (!facit) { const n = document.createElement('span'); n.textContent = 'Namn:'; huvud.append(n); }
   const p = document.createElement('p'); p.textContent = TYPER[typ].blad;
-  const rad = document.createElement('div'); rad.className = 'bladrad';
-  const svg = svgElement('svg', { viewBox: `0 0 ${KARTA.bredd} ${KARTA.hojd}` }, rad);
+  huvud.append(p);
+  const svg = svgElement('svg', { viewBox: `0 0 ${KARTA.bredd} ${KARTA.hojd}` }, div);
   svgElement('rect', { class: 'hav', width: KARTA.bredd, height: KARTA.hojd }, svg);
   ritaPlatser(svg, typ, u.urval, () => {});
   const platser = ids.map((id, i) => {
@@ -244,7 +242,7 @@ function blad(u, facit) {
     for (const s of satta) if (Math.hypot(s.tx - s.x, s.ty - s.y) > 16) svgElement('line', { x1: s.x, y1: s.y, x2: s.tx, y2: s.ty }, svg);
     for (const s of satta) svgElement('text', { x: s.tx, y: s.ty }, svg).textContent = s.nr;
   }
-  const lista = document.createElement('ol'); if (ids.length > 22) lista.className = 'lang';
+  const lista = document.createElement('ol'); if (ids.length > 99) lista.className = 'lang';
   if (flaggor) lista.classList.add('flagglista');
   ids.forEach((id, i) => {
     const li = document.createElement('li'), b = document.createElement('b'); b.textContent = i + 1;
@@ -253,9 +251,9 @@ function blad(u, facit) {
     if (!flaggor || facit) li.append(namnPa(typ, id));
     lista.append(li);
   });
-  rad.append(lista);
   const kalla = document.createElement('p'); kalla.className = 'kalla'; kalla.textContent = `Kartdata: Natural Earth${typ === 'landskap' ? ' och Lantmäteriet (via github.com/perliedman/svenska-landskap)' : ''}${medPlattor(typ) ? `. ${PLATTKALLA}` : ''}. Skapad av Patrick Tegnefur.`;
-  div.append(huvud, p, rad, kalla);
+  div.append(lista, kalla);
+  div.prepend(huvud);
   return div;
 }
 const blandtal = id => (id.charCodeAt(0) * 37 + id.charCodeAt(1) * 101) % 211;
@@ -263,7 +261,9 @@ function gorUtskrift() {
   if (arStart()) return $('utskrift').replaceChildren();
   const u = utkast && !$('larare').hidden ? utkast : lasLank();
   const sidor = facit => (u.typ === 'medlem' ? u.urval.map(id => medlemsblad(u, id, facit)) : [blad(u, facit)]);
-  $('utskrift').replaceChildren(...sidor(false), ...($('med-facit').checked && !$('larare').hidden ? sidor(true) : []));
+  const alla = [...sidor(false), ...($('med-facit').checked && !$('larare').hidden ? sidor(true) : [])];
+  passaBlad(alla);
+  $('utskrift').replaceChildren(...alla);
 }
 window.addEventListener('beforeprint', gorUtskrift);
 $('skriv-ut').addEventListener('click', async () => {
