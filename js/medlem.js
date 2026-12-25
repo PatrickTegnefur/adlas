@@ -4,7 +4,7 @@ function startaMedlem(u) {
   const lar = val.lage === 'lar';
   if (!lar) val.lage = 'klicka';
   ovning = { u, lage: val.lage, nr: 0 };
-  document.querySelectorAll('[data-lage]').forEach(k => k.setAttribute('aria-pressed', k.dataset.lage === val.lage));
+  visaLage(val.lage);
   for (const id of ['pass', 'skrivruta', 'flervalsruta', 'minne', 'hjalplinje', 'inte-med', 'elev-kalla', 'resultat']) $(id).hidden = true;
   document.querySelectorAll('.risksort, .granssort').forEach(e => { e.hidden = true; });
   document.querySelectorAll('.fragor').forEach(e => { e.hidden = lar; });
@@ -21,16 +21,16 @@ function visaMedlem() {
   if (vy) vy.stang();
   vy = Kartvy($('elev-karta'), { typ: 'lander', urval: mojliga('lander'), klick: o.lage === 'lar' ? larMedlem : svaraMedlem });
   Object.assign(o, { hittade: new Set(), fel: new Set(), klar: false, start: Date.now() });
-  $('resultat').hidden = true;
+  $('resultat').hidden = true; visaKlar(false);
   $('visa-resten').hidden = false; $('nasta-uppgift').hidden = true;
   if (o.lage === 'lar') {
     p.med.forEach(id => vy.klass(id, 'sedd'));
-    $('fraga').textContent = p.namn;
-    $('raknare').textContent = `${p.med.length} länder på kartan`;
+    stallFraga(p.namn);
+    $('raknare').textContent = `${p.med.length} länder`;
     $('framsteg').style.setProperty('--varde', 100 * (o.nr + 1) / o.u.urval.length + '%');
     return sagSvar(p.info);
   }
-  $('fraga').textContent = `Klicka på alla länder som ${p.som}`;
+  stallFraga(p.som, 'Klicka på alla länder som');
   sagSvar('');
   raknaMedlem();
 }
@@ -62,13 +62,13 @@ function klarMedlem() {
   o.klar = true;
   saknas.forEach(id => vy.klass(id, 'trana'));
   const poang = Math.max(0, o.hittade.size - o.fel.size), tid = Math.max(1, Math.round((Date.now() - o.start) / 1000));
-  $('fraga').textContent = saknas.length ? `Du hittade ${o.hittade.size} av ${antal}` : `Du hittade alla ${antal}!`;
+  stallFraga(saknas.length ? `${o.hittade.size} av ${antal}` : `alla ${antal}!`, 'Du hittade');
   sagSvar(p.info);
   $('basta').textContent = bastaText(['medlem', KARTA.kod, p.id].join('|'), poang, antal, tid);
   $('missade').textContent = (o.fel.size ? `Fel klick, ett minus för varje land: ${iNamnordning('lander', o.fel).map(id => namnPa('lander', id)).join(', ')}. ` : '')
     + (saknas.length ? `Du missade: ${iNamnordning('lander', saknas).map(id => namnPa('lander', id)).join(', ')}.` : '');
   $('ova-missade').hidden = true; $('om').textContent = 'Gör om';
-  $('resultat').hidden = false;
+  $('resultat').hidden = false; visaKlar(true);
   $('visa-resten').hidden = true;
   const nasta = o.u.urval[o.nr + 1];
   $('nasta-uppgift').hidden = !nasta;

@@ -11,10 +11,11 @@
   <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
   <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
   <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
-  <link rel="stylesheet" href="css/bas.css?v=5">
-  <link rel="stylesheet" href="css/karta.css?v=5">
-  <link rel="stylesheet" href="css/knappar.css?v=5">
-  <link rel="stylesheet" href="css/startvy.css?v=5">
+  <link rel="stylesheet" href="css/bas.css?v=6">
+  <link rel="stylesheet" href="css/karta.css?v=6">
+  <link rel="stylesheet" href="css/knappar.css?v=6">
+  <link rel="stylesheet" href="css/spel.css?v=6">
+  <link rel="stylesheet" href="css/startvy.css?v=6">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
 </head>
 <body class="pt">
@@ -125,30 +126,47 @@
   </main>
 
   <!-- Eleven övar -->
-  <main class="pt-main elev" id="elev" hidden>
-    <a class="tillbaka" id="till-start" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla övningar</a>
-    <section class="pt-kort">
-      <p class="pt-muted" id="elev-titel"></p>
-      <div class="valrad">
-        <div class="pt-pillar" role="group" aria-label="Läge">
-          <button class="pt-pill" type="button" data-lage="lar">Lär</button>
-          <button class="pt-pill" type="button" data-lage="flerval">Flerval</button>
-          <button class="pt-pill" type="button" data-lage="klicka">Klicka</button>
-          <button class="pt-pill" type="button" data-lage="svar">Svår</button>
-          <button class="pt-pill" type="button" data-lage="skriv">Skriv</button>
-        </div>
-        <div class="pt-pillar" role="group" aria-label="Antal platser" id="pass">
-          <button class="pt-pill" type="button" data-kort="nej" id="alla-antal"></button>
-          <button class="pt-pill" type="button" data-kort="ja">Kort pass, 10</button>
-        </div>
+  <!-- Elevens del: ett spelläge som fyller fönstret (css/spel.css). Överst raden, frågan och svaren, sedan kartan, sist bekräftelsen.
+       På liggande skärm ligger allt utom kartan i en spalt till vänster. -->
+  <main class="elev" id="elev" hidden>
+    <div class="speltopp">
+      <div class="spelrad">
+        <a class="spelknapp" id="till-start" href="#" title="Avsluta" aria-label="Avsluta och gå till alla övningar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+        <div class="pt-framsteg"><span id="framsteg"></span></div>
+        <p class="pt-num raknare" id="raknare"></p>
+        <details class="spelmeny" id="spelmeny">
+          <summary class="spelknapp"><span class="pt-dold">Läge: </span><span id="laget"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="spelmeny__ruta">
+            <p id="elev-titel"></p>
+            <h3>Läge</h3>
+            <div class="pt-pillar" role="group" aria-label="Läge">
+              <button class="pt-pill" type="button" data-lage="lar">Lär</button>
+              <button class="pt-pill" type="button" data-lage="flerval">Flerval</button>
+              <button class="pt-pill" type="button" data-lage="klicka">Klicka</button>
+              <button class="pt-pill" type="button" data-lage="svar">Svår</button>
+              <button class="pt-pill" type="button" data-lage="skriv">Skriv</button>
+            </div>
+            <div id="pass">
+              <h3>Antal platser</h3>
+              <div class="pt-pillar" role="group" aria-label="Antal platser">
+                <button class="pt-pill" type="button" data-kort="nej" id="alla-antal"></button>
+                <button class="pt-pill" type="button" data-kort="ja">Kort pass, 10</button>
+              </div>
+            </div>
+            <h3>Skärmen</h3>
+            <div class="skarmval">
+              <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+              <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+              <button class="pt-pill" type="button" id="helskarm" hidden>Helskärm</button>
+            </div>
+            <a id="andra" hidden>Ändra eller skriv ut övningen</a>
+          </div>
+        </details>
       </div>
       <div class="fraga">
         <h2 id="fraga" aria-live="polite"></h2>
-        <p class="pt-num raknare" id="raknare"></p>
+        <div class="flaggruta" id="flaggruta" hidden></div>
       </div>
-      <div class="pt-framsteg"><span id="framsteg"></span></div>
-      <div class="flaggruta" id="flaggruta" hidden></div>
-      <p class="pt-feedback" id="svar" role="status"></p>
       <div class="flerval" id="flervalsruta" role="group" aria-label="Svarsalternativ" hidden></div>
       <form class="svarsrad" id="skrivruta" hidden>
         <label class="pt-dold" for="skriv">Ditt svar</label>
@@ -164,7 +182,10 @@
           <button class="pt-knapp pt-knapp--sekundar" type="button" id="om"></button>
         </div>
       </div>
-      <div class="kartruta" id="elev-karta"></div>
+    </div>
+    <div class="spelplan"><div class="kartruta" id="elev-karta"></div></div>
+    <div class="spelfot">
+      <p class="pt-feedback" id="svar" role="status"></p>
       <div class="pt-knapprad" id="larknappar" hidden>
         <button class="pt-knapp" type="button" id="nasta-plats">Nästa plats</button>
         <button class="pt-knapp pt-knapp--sekundar" type="button" id="borja-ova">Börja öva</button>
@@ -174,8 +195,8 @@
         <button class="pt-knapp pt-knapp--sekundar" type="button" id="visa-resten">Visa dem jag saknar</button>
       </div>
       <ul class="forklaring">
-        <li class="fragor"><span class="prov ratt"></span>Rätt på första försöket</li>
-        <li class="fragor"><span class="prov trana"></span>Behöver övas mer</li>
+        <li class="fragor vila"><span class="prov ratt"></span>Rätt på första försöket</li>
+        <li class="fragor vila"><span class="prov trana"></span>Behöver övas mer</li>
         <li id="hjalplinje" hidden><span class="prov linje"></span><span></span></li>
         <li class="granssort" hidden><span class="prov linje isar"></span>Glider isär</li>
         <li class="granssort" hidden><span class="prov linje ihop"></span>Krockar eller pressas under</li>
@@ -183,15 +204,15 @@
         <li class="risksort" hidden><span class="prov torka"></span>Torka</li>
         <li class="risksort" hidden><span class="prov vatten"></span>Översvämning och stigande hav</li>
         <li class="risksort" hidden><span class="prov storm"></span>Tropiska stormar</li>
-        <li id="inte-med"><span class="prov ej"></span>Inte med i övningen</li>
+        <li id="inte-med" class="vila"><span class="prov ej"></span>Inte med i övningen</li>
       </ul>
       <p class="pt-muted under-karta" id="elev-kalla" hidden></p>
-      <div class="minne" id="minne" hidden>
+      <div class="minne vila" id="minne" hidden>
         <p id="sitter"></p>
         <p class="pt-muted">Sparas bara i den här webbläsaren, utan namn.
           <button class="lankknapp" type="button" id="rensa"></button></p>
       </div>
-    </section>
+    </div>
   </main>
 
   <div id="utskrift" class="utskrift"></div>
@@ -200,17 +221,16 @@
     <span>Skapad av Patrick Tegnefur</span>
     <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
-    <a id="andra" hidden>Ändra eller skriv ut övningen</a>
   </footer>
 
-  <script src="js/platser.js?v=5"></script>
-  <script src="js/kartvy.js?v=5"></script>
-  <script src="js/minne.js?v=5"></script>
-  <script src="js/elev.js?v=5"></script>
-  <script src="js/medlem.js?v=5"></script>
-  <script src="js/startbilder.js?v=5"></script>
-  <script src="js/startvy.js?v=5"></script>
-  <script src="js/papper.js?v=5"></script>
-  <script src="js/karta.js?v=5"></script>
+  <script src="js/platser.js?v=6"></script>
+  <script src="js/kartvy.js?v=6"></script>
+  <script src="js/minne.js?v=6"></script>
+  <script src="js/elev.js?v=6"></script>
+  <script src="js/medlem.js?v=6"></script>
+  <script src="js/startbilder.js?v=6"></script>
+  <script src="js/startvy.js?v=6"></script>
+  <script src="js/papper.js?v=6"></script>
+  <script src="js/karta.js?v=6"></script>
 </body>
 </html>

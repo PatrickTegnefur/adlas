@@ -42,16 +42,19 @@ let val = { lage: 'klicka', kort: false };
 function oppnaOvning(u) {
   val = { lage: u.start, kort: !!u.kort };
   $('elev-titel').textContent = u.titel;
+  $('elev').style.setProperty('--kvot', KARTA.bredd / KARTA.hojd);
   starta(u);
 }
 
 /* ids lämnas tomt för en vanlig omgång, eller är platserna att öva extra på */
 function starta(u, ids) {
   if (vy) vy.stang();
+  $('spelmeny').open = false; visaKlar(false);
   document.querySelectorAll('[data-lage]').forEach(k => { k.hidden = !lagenFor(u.typ).includes(k.dataset.lage); });
   $('medlemsknappar').hidden = true;
   if (u.typ === 'medlem') return startaMedlem(u);
   $('nasta-plats').textContent = 'Nästa plats';
+  visaLage(val.lage);
   const { lage } = val, extra = !!ids;
   const lang = u.urval.length > KORT_PASS + 2;
   if (!lang) val.kort = false;
@@ -63,7 +66,6 @@ function starta(u, ids) {
     klickbara: namnfraga ? [] : lage === 'svar' ? null : u.urval, klick: lage === 'lar' ? lar : svara });
   if (arLand(u.typ) && ['lar', 'flerval', 'klicka'].includes(lage)) mojliga(u.typ).filter(id => !u.urval.includes(id)).forEach(id => vy.klass(id, 'utanfor'));
 
-  document.querySelectorAll('[data-lage]').forEach(k => k.setAttribute('aria-pressed', k.dataset.lage === lage));
   document.querySelectorAll('[data-kort]').forEach(k => k.setAttribute('aria-pressed', (k.dataset.kort === 'ja') === val.kort && !extra));
   $('pass').hidden = !lang || lage === 'lar';
   $('alla-antal').textContent = `Alla ${u.urval.length}`;
@@ -98,6 +100,25 @@ function felval({ typ, urval }) {
   return [...valda];
 }
 
+/* Frågan står i två delar: en liten inledning och det som eleven ska hitta, stort. Rör sig till när den byts. */
+function stallFraga(text, inledning) {
+  const namn = document.createElement('span');
+  namn.className = 'fraga__namn'; namn.textContent = text;
+  if (!inledning) return $('fraga').replaceChildren(namn);
+  const led = document.createElement('span');
+  led.className = 'fraga__led'; led.textContent = inledning;
+  $('fraga').replaceChildren(led, ' ', namn);
+}
+function visaLage(lage) {
+  document.querySelectorAll('[data-lage]').forEach(k => k.setAttribute('aria-pressed', k.dataset.lage === lage));
+  $('laget').textContent = LAGEN[lage];
+}
+/* När övningen är klar visas resultatet, teckenförklaringen och vad som sitter */
+function visaKlar(klar) {
+  $('elev').classList.toggle('ar-klar', klar);
+  if (klar) scrollTo(0, 0);
+}
+
 function visaMinne() {
   const { typ, urval } = ovning.u, sitter = urval.filter(id => Minne.sitter(typ, id)).length;
   const repetera = urval.filter(id => Minne.dags(typ, id)).length;
@@ -122,7 +143,7 @@ function sagSvar(text, ratt) {
 function startaLar() {
   const { typ, urval } = ovning.u;
   ovning.ordning = iNamnordning(typ, urval);
-  $('fraga').textContent = 'Klicka på kartan och läs namnen';
+  stallFraga('Klicka på kartan och läs namnen');
   raknaLar();
 }
 function raknaLar() {
@@ -135,7 +156,7 @@ function lar(id) {
   if (o.nu) { vy.klass(o.nu, 'visa', false); vy.klass(o.nu, 'sedd'); }
   o.nu = id; o.klara.add(id);
   vy.klass(id, 'visa'); vy.etikett(id, namnPa(typ, id)); vy.synlig(id);
-  $('fraga').textContent = namnPa(typ, id);
+  stallFraga(namnPa(typ, id));
   if (typ === 'flaggor') visaFlagga(id); else sagSvar(plats(typ, id).info || '');
   raknaLar();
 }
@@ -156,7 +177,7 @@ function nasta() {
   if (!mal) return klar();
   $('raknare').textContent = `${o.klara.size + 1} av ${o.antal}`;
   if (o.lage === 'skriv' || o.lage === 'flerval') {
-    $('fraga').textContent = TYPER[typ].fraga;
+    stallFraga(TYPER[typ].fraga);
     if (!flaggor) { vy.klass(mal, 'visa'); vy.synlig(mal); }   // för flaggor vore det en ledtråd
     if (arHuvudstad(typ)) vy.land(mal, true);
   }
@@ -164,7 +185,8 @@ function nasta() {
   else if (o.lage === 'skriv') {
     $('skriv').value = '';
     if (o.fragade.size) $('skriv').focus({ preventScroll: true });
-  } else $('fraga').textContent = flaggor ? 'Klicka på landet med den här flaggan' : `${TYPER[typ].klicka || 'Klicka på'} ${namnPa(typ, mal)}`;
+  } else if (flaggor) stallFraga('Klicka på landet med den här flaggan');
+  else stallFraga(namnPa(typ, mal), TYPER[typ].klicka || 'Klicka på');
 }
 
 /* Eleven har svarat rätt på den aktuella platsen */
@@ -290,7 +312,7 @@ function klar() {
   if (o.lage === 'svar') o.klara.forEach(farga);
   $('skrivruta').hidden = true; $('flervalsruta').hidden = true;
   $('raknare').textContent = '';
-  $('fraga').textContent = `${ratt} av ${o.antal} rätt på första försöket`;
+  stallFraga(`${ratt} av ${o.antal}`, 'Rätt på första försöket:');
   sagSvar(o.missade.size ? 'Bra kämpat!' : 'Alla rätt! Snyggt jobbat.', true);
   $('basta').textContent = o.hel ? bastaText([minnesTyp(typ, true), o.lage, o.u.urval.join('')].join('|'), ratt, o.antal, tid) : '';
   $('missade').textContent = o.missade.size
@@ -299,6 +321,7 @@ function klar() {
   $('om').textContent = val.kort ? 'Nytt kort pass' : 'Gör om övningen';
   $('resultat').hidden = false;
   visaMinne();
+  visaKlar(true);
 }
 $('ova-missade').addEventListener('click', () => starta(ovning.u, [...ovning.missade]));
 $('om').addEventListener('click', () => starta(ovning.u));
@@ -308,3 +331,18 @@ $('rensa').addEventListener('click', () => {
   if ($('rensa').textContent !== 'Tryck igen för att rensa') { $('rensa').textContent = 'Tryck igen för att rensa'; return; }
   Minne.rensa(); Startvy.glom(); visaMinne();
 });
+
+/* ---------- Menyn i spelläget ---------- */
+document.addEventListener('click', e => { if (!$('spelmeny').contains(e.target)) $('spelmeny').open = false; });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !$('spelmeny').open) return;
+  $('spelmeny').open = false; $('spelmeny').firstElementChild.focus();
+});
+/* Riktig helskärm, där webbläsaren kan det (inte Safari på iPhone). Spelläget fyller fönstret även utan den. */
+$('helskarm').hidden = !document.fullscreenEnabled;
+$('helskarm').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  $('spelmeny').open = false;
+});
+document.addEventListener('fullscreenchange', () => $('helskarm').setAttribute('aria-pressed', !!document.fullscreenElement));
+$('till-start').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); });
