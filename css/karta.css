@@ -138,27 +138,6 @@
 .valrad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
 .svarsrad { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .svarsrad .falt { flex: 1 1 200px; font-size: 1.1rem; }
-.flerval { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; margin-bottom: 12px; }
-.svarsval { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); font: 500 1.05rem/1.25 var(--font-body); text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; box-shadow: 0 3px 0 var(--border); animation: svar-in .4s var(--studs) backwards; animation-delay: calc(var(--i) * 45ms); transition: transform .2s var(--studs), box-shadow .15s, opacity .25s; }
-.svarsval::before { content: attr(data-tecken); flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--surface2); font: 700 1rem/1 var(--font-head); }
-.svarsval:active { transform: translateY(3px); box-shadow: 0 0 0 var(--border); transition-duration: .05s; }
-.svarsval:focus { outline: none; }
-.svarsval:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-/* Bara med mus: på pekskärm ligger muspekarens utseende annars kvar på nästa frågas knapp */
-@media (hover: hover) { .svarsval:enabled:hover { border-color: var(--text); } }
-.svarsval.ratt { border-color: var(--gron-djup); background: var(--gron-ljus); color: #100e28; box-shadow: 0 3px 0 var(--gron-djup); animation: svar-ratt .5s var(--studs); }
-.svarsval.ratt::before { content: "\2713\FE0E"; background: var(--gron-djup); color: #fff; }
-.svarsval.fel { border-color: var(--rod-djup); background: var(--rod-ljus); color: #100e28; box-shadow: none; cursor: default; animation: svar-fel .4s ease-out; }
-.svarsval.fel::before { content: "\2715\FE0E"; background: var(--rod-djup); color: #fff; }
-.svarsval:disabled:not(.fel), .besvarad .svarsval:not(.ratt) { opacity: .4; }
-.svarsval.visa { border-color: var(--rosa-djup); box-shadow: 0 3px 0 var(--rosa-djup); animation: svar-visa .5s var(--studs) .15s 2; }
-.besvarad { pointer-events: none; }
-@keyframes svar-in { from { opacity: 0; transform: translateY(14px); } }
-@keyframes svar-ratt { 40% { transform: scale(1.05); } }
-@keyframes svar-fel { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
-@keyframes svar-visa { 50% { transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .svarsval { animation: none !important; transition: none; } }
 .minne { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .9rem; }
 .minne p { margin: 0; }
 .lankknapp { padding: 0 4px; }
@@ -187,7 +166,7 @@
 :where(:root[data-theme="dark"]) .prov.linje.langs { border-color: var(--gul); }
 .pt-sidfot { flex-wrap: wrap; }
 .pt-sidfot #andra { margin-left: 16px; }
-@media (max-width: 480px) { .flerval { grid-template-columns: 1fr 1fr; } .svarsval { gap: 9px; padding: 8px 10px; font-size: 1rem; overflow-wrap: anywhere; } .svarsval::before { width: 30px; height: 30px; font-size: .9rem; } .elev .pt-pillar { gap: 5px; } .elev .pt-pill { padding: 6px 10px; } .svarsrad { flex-wrap: nowrap; } .svarsrad .falt { flex-basis: 80px; } .svarsrad .pt-knapp { padding: 10px 12px; } .pt-kort { padding: 16px; } .pt-main { padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 480px) { .elev .pt-pillar { gap: 5px; } .elev .pt-pill { padding: 6px 10px; } .svarsrad { flex-wrap: nowrap; } .svarsrad .falt { flex-basis: 80px; } .svarsrad .pt-knapp { padding: 10px 12px; } .pt-kort { padding: 16px; } .pt-main { padding-left: 8px; padding-right: 8px; } }
 
 /* Flaggor */
 .flagga { height: 18px; width: auto; border: 1px solid var(--grans); }
