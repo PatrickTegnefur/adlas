@@ -7,7 +7,7 @@ Sidan finns på https://patricktegnefur.github.io/kartad/
 | Fil eller mapp | Innehåll |
 |---|---|
 | `index.html` | Hela sidan: startvyn, lärarens sida och elevens övning |
-| `js/startvy.js` | Startvyn. Bildkorten står i listan `KORT` |
+| `js/startvy.js` | Startvyn. Bildkorten står i listan `KORT` och raden Öva direkt i `DIREKT` |
 | `js/karta.js` | Länken, lärarens sida och utskriften |
 | `js/elev.js` | Lägena Lär, Flerval, Klicka, Svår och Skriv |
 | `js/medlem.js` | Övningen om EU, Nato och Norden |
@@ -25,6 +25,7 @@ Inget behöver byggas eller installeras. Utseendet kommer från PT Design 2.0 (`
 Hela övningen ligger i länken efter `#`, så inget skickas till någon server.
 
 - `#uppgift=lander&karta=af` öppnar en färdig övning
+- `#uppgift=flaggor&karta=va&start=flerval&pass=kort&urval=alla` börjar med tio slumpade frågor bland alla flaggor
 - `#uppgift=lander&start=klicka&urval=SENODK&titel=Norden` är en övning som en lärare har gjort
 - `#skapa=lander` öppnar lärarens sida
 - Utan något efter `#` visas startvyn
@@ -42,7 +43,7 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=1`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=2`.
 Höj siffran på alla ställen i båda HTML-filerna när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar i webbläsaren

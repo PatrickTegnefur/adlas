@@ -40,7 +40,7 @@ let ovning = null;
 let val = { lage: 'klicka', kort: false };
 
 function oppnaOvning(u) {
-  val = { lage: u.start, kort: false };
+  val = { lage: u.start, kort: !!u.kort };
   $('elev-titel').textContent = u.titel;
   starta(u);
 }
