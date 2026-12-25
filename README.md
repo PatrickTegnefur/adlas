@@ -36,7 +36,7 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 
 ## Kartorna
 
-- Vilka länder, hav, floder och berg som är med, och vad de heter, står i `bygg/underlag.py`. Kör sedan `bygg/skapa-karta.py`, och `bygg/skapa-startbilder.py` om bilderna på startvyn ska följa med.
+- Vilka länder, städer, hav, floder, berg och öar som är med, och vad de heter, står i `bygg/underlag.py`. Kör sedan `bygg/skapa-karta.py`, och `bygg/skapa-startbilder.py` om bilderna på startvyn ska följa med.
 - Kartdata kommer från Natural Earth (fri att använda). Flaggorna kommer från github.com/hjnilsson/country-flags (fria att använda).
 - Jordplattorna kommer från Peter Bird (2003) via github.com/fraxen/tectonicplates (licens ODC-BY, källan ska anges).
 - Sveriges landskap kommer från github.com/perliedman/svenska-landskap (CC0, bygger på Lantmäteriets data).
@@ -45,7 +45,7 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=4`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=5`.
 Höj siffran på alla ställen i båda HTML-filerna när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar i webbläsaren

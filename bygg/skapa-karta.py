@@ -427,6 +427,76 @@ def gor_orter(blad, mapp):
     return [{"id": o["id"], "namn": o["namn"], "grupp": o["grupp"], "info": o["info"], "x": o["sx"], "y": o["sy"]} for o in orter]
 
 
+def gor_storstader(blad, mapp):
+    """Städer på världsdelarnas kartor och världskartan. Heter flera likadant i samma land gäller den största."""
+    kanda = {}
+    for f in sorted(las(mapp, "orter"), key=lambda f: f["properties"]["POP_MAX"]):
+        p = f["properties"]
+        for namn in (p["NAME_SV"], p["NAME"]):
+            kanda[p["ADM0_A3"], namn] = f["geometry"]["coordinates"][:2]
+    kanda["IND", "Mumbai"], kanda["IND", "Kolkata"] = kanda["IND", "Bombay"], kanda["IND", "Calcutta"]
+    kanda["UKR", "Kyjiv"] = huvudstader(mapp)["UKR"]
+    orter = []
+    for grupp, lista in blad.karta["orter"]:
+        for kod, namn, land, *ne in lista:
+            x, y = blad.projicera(*kanda[land, ne[0] if ne else namn])
+            assert 0 < x < BREDD and 0 < y < blad.hojd, f"{namn} hamnar utanför kartan"
+            _, landet, stad = u.LANDER[{"HKG": "CHN"}.get(land, land)]
+            orter.append({"id": kod, "namn": namn, "grupp": grupp, "info": f"{'Huvudstad' if namn == stad else 'Stad'} i {landet}",
+                          "stad": namn, "sx": round(x, 1), "sy": round(y, 1)})
+    sara_pa_stader(orter, 5 if blad.ytriktig_varld else 9)
+    return [{"id": o["id"], "namn": o["namn"], "grupp": o["grupp"], "info": o["info"], "x": o["sx"], "y": o["sy"],
+             **({"aven": u.ORTER_AVEN[o["namn"]]} if o["namn"] in u.ORTER_AVEN else {})} for o in orter]
+
+
+def gor_oar(blad, mapp):
+    """Öar, ögrupper och halvöar. Källans områden är grova, så bara det som är land på kartan räknas."""
+    lander = varldens_lander(mapp, "fina_lander" if blad.kod in ("se", "no") else "lander")
+    pa_kartan = {kod: blad.till_blad(g) for kod, g in lander.items()}
+    if blad.kod == "se":
+        egna = [shape(f["geometry"]).buffer(0.0005) for f in las(mapp, "landskap")]
+        land, bitarna = blad.till_blad(unary_union(egna)), bitar(unary_union(egna))
+    else:
+        land = unary_union([g.buffer(0.02) for g in pa_kartan.values()])
+        bitarna = [b for g in lander.values() for b in bitar(g)]
+    omraden = {}
+    for f in las(mapp, "berg"):
+        omraden.setdefault(egenskap(f, "name"), []).append(make_valid(shape(f["geometry"])))
+    ytor = {}
+    for kod, namn, var, _ in blad.karta["oar"]:
+        if isinstance(var, tuple):
+            punkt = Point(var)
+            ytor[kod] = blad.till_blad(min(bitarna, key=lambda b: b.distance(punkt)))
+        else:
+            g = unary_union(omraden[var]) if isinstance(var, str) else Polygon(var)
+            ytor[kod] = blad.till_blad(g).buffer(0.8).intersection(land)
+        assert ytor[kod].area > 0, f"{namn} finns inte på kartan"
+    oar = []
+    for kod, namn, _, grupp in blad.karta["oar"]:
+        # Malackahalvön är en del av den indokinesiska: den mindre ligger för sig, så att båda går att klicka på
+        yta = ytor[kod].difference(unary_union([y for k, y in ytor.items() if k != kod and y.area < ytor[kod].area]))
+        delar = [d for d in bitar(yta) if d.area > (0.02 if grupp == u.OGRUPP else 0.05 * yta.area)]
+        yta = MultiPolygon(delar)
+        o = {"id": kod, "namn": namn, "grupp": grupp, **blad.mitten(yta), "d": bana(yta.simplify(0.15))}
+        if grupp == u.OGRUPP:       # numret ska stå mitt i ögruppen
+            m = yta.centroid
+            o |= {"x": round(m.x, 1), "y": round(m.y, 1)}
+        if yta.area < (30 if blad.ytriktig_varld else 90):
+            o["liten"] = True
+        har = sorted(((g.intersection(ytor[kod]).area, k) for k, g in pa_kartan.items() if k in u.LANDER and g.intersects(ytor[kod])), reverse=True)
+        har = [u.LANDER[k][1] for a, k in har if a > 0.05 * ytor[kod].area]
+        text = har[0] if len(har) == 1 else ", ".join(har[:-1]) + " och " + har[-1] if har else ""
+        if namn in u.OM_OAR and not (blad.kod == "no" and namn in ("Gotland", "Öland")):
+            o["info"] = u.OM_OAR[namn]
+        elif text and blad.kod != "se":
+            o["info"] = "Ett eget land" if har == [namn] else f"Hör till {text}" if len(har) == 1 else f"Delas av {text}" if grupp == u.O else f"Här ligger {text}"
+        if namn in u.OAR_AVEN:
+            o["aven"] = u.OAR_AVEN[namn]
+        oar.append(o)
+        print(f"  {namn}: {yta.area:.0f}, {o.get('info')}{' (liten)' if 'liten' in o else ''}")
+    return sorted(oar, key=lambda o: o["grupp"] != u.HALVO)
+
+
 def gor_usa(blad, mapp):
     """Delstater, deras huvudstäder och större städer. Alaska och Hawaii ritas i egna rutor."""
     former = {f["properties"]["postal"]: shape(f["geometry"]) for f in las(mapp, "lan") if f["properties"]["adm0_a3"] == "USA"}
@@ -642,14 +712,16 @@ def main(mapp, koder):
                  **{"se": gor_sverige, "us": gor_usa}.get(kod, gor_lander)(blad, mapp),
                  "hav": gor_hav(blad, mapp), "floder": gor_floder(blad, mapp), "berg": gor_berg(blad, mapp)}
         if "orter" in k:
-            karta["orter"] = gor_orter(blad, mapp)
+            karta["orter"] = (gor_orter if kod in ("se", "no") else gor_storstader)(blad, mapp)
+        if "oar" in k:
+            karta["oar"] = gor_oar(blad, mapp)
         if "risker" in k:
             karta |= {**gor_risker(blad, mapp), "granser": gor_plattgranser(blad, mapp), **gor_gradnat(blad)}
         for typ, namn in {**k["aven"], **(u.RISKER_AVEN if "risker" in k else {})}.items():
             platser = {p["id"]: p for p in karta[typ]}
             for plats, lista in namn.items():
                 platser[plats]["aven"] = lista
-        for typ in ["lander", "landskap", "lan", "delstater", "statshuvudstader", "orter", "hav", "floder", "berg", "plattor", "vulkaner", "jordbavningar", "sarbara", "granser", "gradlinjer", "koordinater", "tider"]:
+        for typ in ["lander", "landskap", "lan", "delstater", "statshuvudstader", "orter", "oar", "hav", "floder", "berg", "plattor", "vulkaner", "jordbavningar", "sarbara", "granser", "gradlinjer", "koordinater", "tider"]:
             plats_koder = [p["id"] for p in karta.get(typ, [])]
             assert len(plats_koder) == len(set(plats_koder)), f"samma kod två gånger bland {typ}"
         if "varldsdelar" in k:

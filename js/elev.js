@@ -175,7 +175,7 @@ function hittad(text) {
   if (o.fel) o.missade.add(id);
   vy.klass(id, 'visa', false); vy.land(id, false);
   vy.visaSvar(id, 'ratt');
-  if (['stader', 'statshuvudstader', 'orter', 'lan'].includes(typ) || arRisk(typ) || arGrad(typ)) text += ` ${plats(typ, id).info}.`;
+  if (['stader', 'statshuvudstader', 'orter', 'lan', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ)) text += ` ${plats(typ, id).info}.`;
   if (o.fel && ganger < 3) {
     o.ko.splice(Math.min(3, o.ko.length), 0, id);    // kommer tillbaka om några frågor
   } else {
@@ -205,8 +205,10 @@ function svara(id) {
 /* Fyra namn: det rätta och tre från övningen, helst platser i närheten. Är övningen liten fylls det på med andra. */
 function visaSvarsval(mal) {
   const { typ, urval } = ovning.u;
-  const nara = blanda(narmast(typ, mal, urval).slice(0, 6)).slice(0, 3);
-  const fler = narmast(typ, mal, mojliga(typ)).filter(id => !nara.includes(id));
+  /* En halvö får helst andra halvöar som svarsval, annars avslöjar namnet svaret */
+  const sort = id => plats(typ, id).grupp === 'Halvöar', lika = ids => narmast(typ, mal, ids).filter(id => sort(id) === sort(mal));
+  const nara = blanda(lika(urval).slice(0, 6)).slice(0, 3);
+  const fler = [...lika(mojliga(typ)), ...narmast(typ, mal, mojliga(typ))].filter((id, i, alla) => !nara.includes(id) && alla.indexOf(id) === i);
   const val = blanda([mal, ...nara, ...fler.slice(0, 3 - nara.length)]);
   const ruta = $('flervalsruta'), tangentbord = ruta.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
   ruta.classList.remove('besvarad'); ruta.classList.toggle('skyltar', SKYLTAR.includes(typ));

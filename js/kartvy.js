@@ -228,7 +228,7 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj }) {
     /* Prickar är små: ta den närmaste inom räckhåll i stället för att kräva en perfekt träff */
     /* Utanför Europa ligger markörerna tätt intill små länder (Palestina och Jordanien), så där räknas bara träff på själva markören */
     const iAnnatLand = KARTA.kod !== 'eu' && arLand(typ) && yta && yta.matches('.land');
-    const racka = iAnnatLand ? 0 : yta && yta.matches('.riskyta') ? 5 : { stader: 24, statshuvudstader: 24, orter: 24, vulkaner: 24, jordbavningar: 24, sarbara: 16, koordinater: 24, tider: 24, hav: 12, sjoar: 12 }[typ] || 8;
+    const racka = iAnnatLand ? 0 : yta && yta.matches('.riskyta') ? 5 : { stader: 24, statshuvudstader: 24, orter: 24, vulkaner: 24, jordbavningar: 24, sarbara: 16, koordinater: 24, tider: 24, hav: 12, sjoar: 12, oar: 16 }[typ] || 8;
     let narmast = null, bast = racka * enhet;
     for (const { c, id } of punkter) {
       const d = Math.hypot(c.cx.baseVal.value - p.x, c.cy.baseVal.value - p.y);
