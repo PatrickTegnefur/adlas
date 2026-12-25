@@ -132,20 +132,17 @@
     <div class="speltopp">
       <div class="spelrad">
         <a class="spelknapp" id="till-start" href="#" title="Avsluta" aria-label="Avsluta och gå till alla övningar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
-        <div class="pt-framsteg"><span id="framsteg"></span></div>
-        <p class="pt-num raknare" id="raknare"></p>
+        <div class="lagen" role="group" aria-label="Läge">
+          <button type="button" data-lage="lar">Lär</button>
+          <button type="button" data-lage="flerval">Flerval</button>
+          <button type="button" data-lage="klicka">Klicka</button>
+          <button type="button" data-lage="svar">Svår</button>
+          <button type="button" data-lage="skriv">Skriv</button>
+        </div>
         <details class="spelmeny" id="spelmeny">
-          <summary class="spelknapp"><span class="pt-dold">Läge: </span><span id="laget"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <summary class="spelknapp" title="Inställningar"><span class="pt-dold">Inställningar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
           <div class="spelmeny__ruta">
             <p id="elev-titel"></p>
-            <h3>Läge</h3>
-            <div class="pt-pillar" role="group" aria-label="Läge">
-              <button class="pt-pill" type="button" data-lage="lar">Lär</button>
-              <button class="pt-pill" type="button" data-lage="flerval">Flerval</button>
-              <button class="pt-pill" type="button" data-lage="klicka">Klicka</button>
-              <button class="pt-pill" type="button" data-lage="svar">Svår</button>
-              <button class="pt-pill" type="button" data-lage="skriv">Skriv</button>
-            </div>
             <div id="pass">
               <h3>Antal platser</h3>
               <div class="pt-pillar" role="group" aria-label="Antal platser">
@@ -166,6 +163,10 @@
       <div class="fraga">
         <h2 id="fraga" aria-live="polite"></h2>
         <div class="flaggruta" id="flaggruta" hidden></div>
+        <div class="fraga__fot">
+          <div class="pt-framsteg"><span id="framsteg"></span></div>
+          <p class="pt-num raknare" id="raknare"></p>
+        </div>
       </div>
       <form class="svarsrad" id="skrivruta" hidden>
         <label class="pt-dold" for="skriv">Ditt svar</label>

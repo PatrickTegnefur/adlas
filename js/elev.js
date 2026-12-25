@@ -111,7 +111,6 @@ function stallFraga(text, inledning) {
 }
 function visaLage(lage) {
   document.querySelectorAll('[data-lage]').forEach(k => k.setAttribute('aria-pressed', k.dataset.lage === lage));
-  $('laget').textContent = LAGEN[lage];
 }
 /* När övningen är klar visas resultatet, teckenförklaringen och vad som sitter */
 function visaKlar(klar) {
