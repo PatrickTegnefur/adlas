@@ -46,7 +46,7 @@
     <main class="pt-main">
       <section class="direktruta" id="direktruta" aria-labelledby="direkt-rubrik">
         <h3 id="direkt-rubrik">Öva direkt</h3>
-        <p class="pt-muted">Korta pass med slumpade frågor och fyra svar att välja på.</p>
+        <p class="pt-muted">Korta pass med tio slumpade frågor.</p>
         <div class="direkt" id="direkt"></div>
       </section>
       <div class="genvagar">
@@ -89,7 +89,7 @@
           <div id="grupper"></div>
         </div>
         <details class="block installningar" id="installningar">
-          <summary>Startläge och rubrik <span class="pt-muted" id="installt"></span></summary>
+          <summary>Föreslaget läge och rubrik <span class="pt-muted" id="installt"></span></summary>
           <h4 id="start-rubrik">Övningen börjar med</h4>
           <div class="pt-pillar" role="group" aria-labelledby="start-rubrik">
             <button class="pt-pill" type="button" data-start="lar">Lär</button>
@@ -98,7 +98,7 @@
             <button class="pt-pill" type="button" data-start="svar">Svår</button>
             <button class="pt-pill" type="button" data-start="skriv">Skriv</button>
           </div>
-          <p class="pt-muted under-karta">Eleven kan alltid byta läge själv. Lär visar namnen. Flerval ger fyra svar att välja mellan. Klicka har bara platserna i övningen. Svår har också felval på kartan. I Skriv skriver eleven namnet.</p>
+          <p class="pt-muted under-karta">Eleven väljer själv läge när övningen öppnas, och ditt val är märkt som Lärarens förslag. Lär visar namnen. Flerval ger fyra svar att välja mellan. Klicka har bara platserna i övningen. Svår har också felval på kartan. I Skriv skriver eleven namnet.</p>
           <label class="pt-etikett" for="titel">Rubrik på övningen</label>
           <input class="falt" id="titel" maxlength="60" autocomplete="off">
         </details>
@@ -167,6 +167,13 @@
           <div class="pt-framsteg"><span id="framsteg"></span></div>
           <p class="pt-num raknare" id="raknare"></p>
         </div>
+      </div>
+      <div class="valjare" id="valjare" hidden>
+        <div class="pt-pillar" role="group" aria-label="Antal platser" id="startpass">
+          <button class="pt-pill" type="button" data-startpass="nej" id="start-alla"></button>
+          <button class="pt-pill" type="button" data-startpass="ja">Kort pass, 10</button>
+        </div>
+        <div id="valjarknappar"></div>
       </div>
       <form class="svarsrad" id="skrivruta" hidden>
         <label class="pt-dold" for="skriv">Ditt svar</label>

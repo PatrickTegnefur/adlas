@@ -64,6 +64,19 @@
   .elev .flerval:not(.skyltar) .svarsval { min-height: 54px; }
   .elev .pt-feedback { min-height: 1.5em; }
 }
+/* Innan övningen börjar: eleven väljer läge. På stående skärm väntar kartan tills övningen har startat. */
+.ar-start .lagen { visibility: hidden; }
+.ar-start :is(.fraga__fot, .spelfot) { display: none; }
+.valjare, #valjarknappar { display: grid; gap: 10px; }
+.lagesval { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 66px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(16,14,40,.1), 0 4px 12px rgba(16,14,40,.07); color: var(--text); font: 300 .95rem/1.35 var(--font-body); text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .2s var(--studs); }
+.lagesval svg { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lagesval b { display: block; font: 700 1.1rem/1.3 var(--font-head); }
+.lagesval__text { color: var(--muted); }
+.lagesval em { flex: none; max-width: 5.5em; margin-left: auto; font-size: .85rem; font-style: normal; font-weight: 500; line-height: 1.25; text-align: right; }
+.lagesval:active { transform: scale(.98); transition-duration: .05s; }
+.lagesval:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .lagesval:hover { border-color: var(--text); } }
+@media (max-aspect-ratio: 5/4) { .ar-start .spelplan { display: none; } }
 @media (min-aspect-ratio: 5/4) {
   .elev { --luft: 12px; gap: 12px 16px; grid-template: "topp karta" auto "val karta" 1fr "fot karta" auto / clamp(330px, 29vw, 400px) minmax(0, 1fr); }
   .spelplan { place-items: center; min-height: 260px; }
@@ -86,6 +99,9 @@
 @media (min-aspect-ratio: 5/4) and (max-height: 500px) {
   .elev { --luft: 6px; gap: 6px 12px; grid-template-columns: 330px minmax(0, 1fr); }
   .speltopp { gap: 8px; }
+  #valjarknappar { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lagesval { min-height: 50px; padding: 6px 12px; gap: 10px; }
+  .lagesval__text { display: none; }
   .fraga { min-height: 60px; padding: 6px 14px; }
   .elev .flerval { grid-template-columns: 1fr 1fr; gap: 8px; }
   .elev .flerval:not(.skyltar) .svarsval { --falt: 42px; gap: 14px; padding: 6px 6px 6px 7px; min-height: 56px; font-size: .9rem; }
