@@ -1,8 +1,8 @@
-# kartAD
+# ADlas
 
 Kartövningar i geografi, digitalt och på papper. Eleven väljer bland färdiga övningar, och läraren kan göra egna och dela dem som länk eller skriva ut dem med facit.
 
-Sidan finns på https://patricktegnefur.github.io/kartad/
+Sidan finns på https://patricktegnefur.github.io/adlas/
 
 | Fil eller mapp | Innehåll |
 |---|---|
@@ -44,7 +44,7 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=2`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=3`.
 Höj siffran på alla ställen i båda HTML-filerna när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar i webbläsaren

@@ -1,4 +1,4 @@
-/* kartAD: det som inte finns i PT Design 2.0 (pt.css) */
+/* ADlas: det som inte finns i PT Design 2.0 (pt.css) */
 :root { --hav: var(--bla-ljus); --land: var(--surface); --grannland: #DAD9E0; --grans: var(--gra); --gra-kant: #C4C2CE; }
 :root[data-theme="dark"] { --hav: #1d2733; --land: #75747F; --grannland: #3B3B41; --grans: #A5A2B1; --gra-kant: #8C8A97; }
 :root[data-theme="dark"] .karta .land.hemland { fill: #A8647F; }
