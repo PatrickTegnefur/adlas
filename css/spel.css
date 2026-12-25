@@ -1,13 +1,13 @@
 /* Spelläget: när en övning är igång fyller den hela fönstret, utan banner och sidfot.
-   Stående skärm: rad, fråga och svar överst, kartan i mitten och bekräftelsen under kartan.
+   Stående skärm: fråga, karta, svarsalternativ och bekräftelse uppifrån och ner. Skrivfältet ligger ovanför kartan, annars täcks det av tangentbordet.
    Liggande skärm: kartan får hela höjden och resten ligger i en spalt till vänster. */
 :root[data-vy="elev"] :is(.pt-banner, .pt-sidfot, .pt-bubblor) { display: none; }
 .elev { --luft: 8px; --zoom: 58px; box-sizing: border-box; display: grid; gap: 10px; height: 100vh; height: 100dvh; padding: var(--luft) max(var(--luft), env(safe-area-inset-right)) max(var(--luft), env(safe-area-inset-bottom)) max(var(--luft), env(safe-area-inset-left));
-  grid-template: "topp" auto "karta" minmax(240px, calc((100vw - 2 * var(--luft)) / var(--kvot, 1.2) + var(--zoom) + 3px)) "fot" 1fr / minmax(0, 1fr); }
+  grid-template: "topp" auto "karta" minmax(240px, calc((100vw - 2 * var(--luft)) / var(--kvot, 1.2) + var(--zoom) + 3px)) "val" auto "fot" 1fr / minmax(0, 1fr); }
 .speltopp { grid-area: topp; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .spelfot { grid-area: fot; min-width: 0; padding: 0 4px; }
 .elev :is(.flerval, .svarsrad) { margin: 0; }
-.elev .flerval { grid-template-columns: 1fr 1fr; gap: 10px; }
+.elev .flerval { grid-area: val; align-content: start; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Raden överst: avsluta, hur långt man har kommit och läget */
 .spelrad { display: flex; align-items: center; gap: 12px; }
@@ -59,7 +59,7 @@
   .elev .pt-feedback { min-height: 1.5em; }
 }
 @media (min-aspect-ratio: 5/4) {
-  .elev { --luft: 12px; gap: 12px 16px; grid-template: "topp karta" 1fr "fot karta" auto / clamp(270px, 29vw, 400px) minmax(0, 1fr); }
+  .elev { --luft: 12px; gap: 12px 16px; grid-template: "topp karta" auto "val karta" 1fr "fot karta" auto / clamp(270px, 29vw, 400px) minmax(0, 1fr); }
   .spelplan { place-items: center; min-height: 260px; }
   .elev .kartruta { display: flex; }
   .elev .karta { width: min(100cqw - var(--zoom) - 3px, (100cqh - 3px) * var(--kvot, 1.2)); }

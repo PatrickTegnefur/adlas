@@ -263,7 +263,7 @@ function svaraFlerval(id, knapp) {
   if (o.fel < 2) return sagSvar(`Det är inte ${namnPa(typ, id)}. Prova igen!`, false);
   $('flervalsruta').querySelectorAll('button').forEach(k => { k.disabled = k.dataset.svar !== mal; k.classList.toggle('visa', k.dataset.svar === mal); });
   vy.klass(mal, 'visa'); vy.synlig(mal);
-  sagSvar(`Det är ${namnPa(typ, mal)}. Klicka på namnet för att gå vidare.`, false);
+  sagSvar(`Det är ${namnPa(typ, mal)}. Tryck på namnet.`, false);
 }
 /* På en dator går det också att svara med tangenterna A till D */
 document.addEventListener('keydown', e => {

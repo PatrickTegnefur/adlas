@@ -126,7 +126,7 @@
   </main>
 
   <!-- Eleven övar -->
-  <!-- Elevens del: ett spelläge som fyller fönstret (css/spel.css). Överst raden, frågan och svaren, sedan kartan, sist bekräftelsen.
+  <!-- Elevens del: ett spelläge som fyller fönstret (css/spel.css). Uppifrån: raden, frågan, kartan, svarsalternativen och bekräftelsen, i den ordning eleven läser.
        På liggande skärm ligger allt utom kartan i en spalt till vänster. -->
   <main class="elev" id="elev" hidden>
     <div class="speltopp">
@@ -167,7 +167,6 @@
         <h2 id="fraga" aria-live="polite"></h2>
         <div class="flaggruta" id="flaggruta" hidden></div>
       </div>
-      <div class="flerval" id="flervalsruta" role="group" aria-label="Svarsalternativ" hidden></div>
       <form class="svarsrad" id="skrivruta" hidden>
         <label class="pt-dold" for="skriv">Ditt svar</label>
         <input class="falt" id="skriv" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Skriv namnet">
@@ -184,6 +183,7 @@
       </div>
     </div>
     <div class="spelplan"><div class="kartruta" id="elev-karta"></div></div>
+    <div class="flerval" id="flervalsruta" role="group" aria-label="Svarsalternativ" hidden></div>
     <div class="spelfot">
       <p class="pt-feedback" id="svar" role="status"></p>
       <div class="pt-knapprad" id="larknappar" hidden>
