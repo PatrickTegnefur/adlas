@@ -1,0 +1,112 @@
+/* Spelläget: när en övning är igång fyller den hela fönstret, utan banner och sidfot.
+   Stående skärm: fråga, karta, svarsalternativ och bekräftelse uppifrån och ner. Skrivfältet ligger ovanför kartan, annars täcks det av tangentbordet.
+   Liggande skärm: kartan får hela höjden och resten ligger i en spalt till vänster. */
+:root[data-vy="elev"] :is(.pt-banner, .pt-sidfot, .pt-bubblor) { display: none; }
+.elev { --luft: 8px; --zoom: 58px; box-sizing: border-box; display: grid; gap: 10px; height: 100vh; height: 100dvh; padding: var(--luft) max(var(--luft), env(safe-area-inset-right)) max(var(--luft), env(safe-area-inset-bottom)) max(var(--luft), env(safe-area-inset-left));
+  grid-template: "topp" auto "karta" minmax(240px, calc((100vw - 2 * var(--luft)) / var(--kvot, 1.2) + var(--zoom) + 3px)) "val" auto "fot" 1fr / minmax(0, 1fr); }
+.speltopp { grid-area: topp; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; min-width: 0; }
+.spelfot { grid-area: fot; min-width: 0; padding: 0 4px; }
+.elev :is(.flerval, .svarsrad) { margin: 0; }
+.elev .flerval { grid-area: val; align-content: start; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Raden överst: avsluta, lägena som diskreta flikar (texten krymper hellre än att en flik hamnar utanför) och menyn */
+.spelrad { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lagen { container-type: inline-size; display: flex; flex: 1; justify-content: space-evenly; min-width: 0; max-width: 460px; overflow-x: auto; scrollbar-width: none; }
+.lagen button { position: relative; flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: 500 .92rem var(--font-body); font-size: min(.92rem, (100cqi - 42px) / 13); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lagen button::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: 7px; height: 3px; border-radius: 3px; background: var(--text); transform: scaleX(0); transition: transform .25s var(--studs); }
+.lagen button[aria-pressed="true"] { color: var(--text); }
+.lagen button[aria-pressed="true"]::after { transform: none; }
+.lagen button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 8px; }
+@media (hover: hover) { .lagen button:hover { color: var(--text); } }
+.pt .spelknapp { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-weight: 500; text-decoration: none; cursor: pointer; list-style: none; }
+.spelknapp::-webkit-details-marker { display: none; }
+.spelknapp svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.spelmeny { position: relative; }
+.spelmeny__ruta { position: absolute; z-index: 5; top: calc(100% + 8px); right: 0; width: min(340px, 100vw - 2 * var(--luft)); padding: 16px; border: 1px solid var(--kant); border-radius: var(--radius); background: var(--surface); box-shadow: 0 12px 40px rgba(16,14,40,.3); }
+.spelmeny__ruta p { margin: 0; font: 700 1.05rem var(--font-head); }
+.spelmeny__ruta h3 { margin: 14px 0 6px; font: 300 .9rem var(--font-body); color: var(--muted); }
+.spelmeny__ruta #andra { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
+.skarmval { display: flex; align-items: center; gap: 8px; }
+
+/* Frågan är det mörkaste på skärmen, så att blicken går dit först */
+.fraga { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; min-height: 76px; padding: 10px 18px 8px; border-radius: 16px; background: var(--accent); color: var(--on-accent); }
+.fraga h2 { margin: 0; color: inherit; font-size: clamp(1.25rem, 1rem + 1.2vw, 1.6rem); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+.fraga__led { display: block; font: 300 1rem/1.4 var(--font-body); }
+.fraga__led ~ .fraga__namn { font-size: 1.25em; }
+.fraga__namn { display: inline-block; animation: fraga-in .4s var(--studs); }
+@keyframes fraga-in { from { opacity: 0; transform: translateX(28px); } }
+/* Hur långt man har kommit, i plattans nederkant */
+.fraga__fot { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+.fraga__fot .pt-framsteg { flex: 1; height: 4px; background: color-mix(in srgb, var(--on-accent) 25%, transparent); }
+.fraga__fot .pt-framsteg > span { background: var(--on-accent); transition: width .35s; }
+.pt .raknare { margin: 0; white-space: nowrap; font-size: .85rem; line-height: 1.4; }
+.flaggruta .flagga { display: block; height: 64px; width: auto; max-width: 140px; }
+
+/* Kartan blir så stor som ytan tillåter, med knapparna för zoom under eller bredvid */
+.spelplan { grid-area: karta; container-type: size; display: grid; place-items: start center; }
+.elev .kartruta { width: fit-content; }
+.elev .karta { width: min(100cqw - 3px, (100cqh - var(--zoom) - 3px) * var(--kvot, 1.2)); background: var(--hav); }
+
+/* Bekräftelsen är lugn: bara tecknet är färgat. Kartan visar redan svaret i grönt eller rött. */
+.elev .pt-feedback { margin: 0; min-height: 3em; align-items: start; font-weight: 300; line-height: 1.5; color: var(--text); }
+.elev .pt-feedback::before { font-weight: 700; }
+.elev .ar-ratt::before { color: var(--correct); }
+.elev .ar-fel::before { color: var(--wrong); }
+.elev .ar-fel { font-weight: 500; }
+#resultat p { margin: 0 0 8px; }
+.elev:not(.ar-klar) .vila { display: none; }
+
+/* Stående: teckenförklaringen får plats på höga skärmar, och på låga blir allt lite tätare så att kartan får utrymme */
+@media (min-height: 800px) { .elev:not(.ar-klar) li.vila { display: flex; } }
+@media (max-aspect-ratio: 5/4) and (min-width: 700px) { .elev .flerval { grid-template-columns: repeat(4, 1fr); } }
+@media (max-aspect-ratio: 5/4) and (max-height: 720px) {
+  .fraga { min-height: 58px; }
+  .elev .flerval:not(.skyltar) .svarsval { min-height: 54px; }
+  .elev .pt-feedback { min-height: 1.5em; }
+}
+/* Innan övningen börjar: eleven väljer läge. På stående skärm väntar kartan tills övningen har startat. */
+.ar-start .lagen { visibility: hidden; }
+.ar-start :is(.fraga__fot, .spelfot) { display: none; }
+.valjare, #valjarknappar { display: grid; gap: 10px; }
+.lagesval { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 66px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(16,14,40,.1), 0 4px 12px rgba(16,14,40,.07); color: var(--text); font: 300 .95rem/1.35 var(--font-body); text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .2s var(--studs); }
+.lagesval svg { flex: none; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lagesval b { display: block; font: 700 1.1rem/1.3 var(--font-head); }
+.lagesval__text { color: var(--muted); }
+.lagesval em { flex: none; max-width: 5.5em; margin-left: auto; font-size: .85rem; font-style: normal; font-weight: 500; line-height: 1.25; text-align: right; }
+.lagesval:active { transform: scale(.98); transition-duration: .05s; }
+.lagesval:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .lagesval:hover { border-color: var(--text); } }
+@media (max-aspect-ratio: 5/4) { .ar-start .spelplan { display: none; } }
+@media (min-aspect-ratio: 5/4) {
+  .elev { --luft: 12px; gap: 12px 16px; grid-template: "topp karta" auto "val karta" 1fr "fot karta" auto / clamp(330px, 29vw, 400px) minmax(0, 1fr); }
+  .spelplan { place-items: center; min-height: 260px; }
+  .elev .kartruta { display: flex; }
+  .elev .karta { width: min(100cqw - var(--zoom) - 3px, (100cqh - 3px) * var(--kvot, 1.2)); }
+  .elev .zoom { flex-direction: column; border-top: 0; border-left: 1.5px solid var(--border); }
+  .elev .zoom p { writing-mode: vertical-rl; margin: 6px 0 auto; }
+  .elev .flerval { grid-template-columns: 1fr; }
+  .elev .svarsrad { flex-wrap: wrap; }
+  .elev .svarsrad .falt { flex-basis: 100%; }
+}
+/* Datorn har plats för teckenförklaringen, och på en hög skärm även för vad som sitter */
+@media (min-aspect-ratio: 5/4) and (min-height: 640px) {
+  .elev:not(.ar-klar) li.vila { display: flex; }
+  .fraga { min-height: 120px; }
+  .spelmeny__ruta { right: auto; left: -200px; }
+}
+@media (min-aspect-ratio: 5/4) and (min-height: 800px) { .elev:not(.ar-klar) .minne { display: block; } }
+/* Liggande telefon: fyra låga svarsknappar i två spalter */
+@media (min-aspect-ratio: 5/4) and (max-height: 500px) {
+  .elev { --luft: 6px; gap: 6px 12px; grid-template-columns: 330px minmax(0, 1fr); }
+  .speltopp { gap: 8px; }
+  #valjarknappar { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lagesval { min-height: 50px; padding: 6px 12px; gap: 10px; }
+  .lagesval__text { display: none; }
+  .fraga { min-height: 60px; padding: 6px 14px; }
+  .elev .flerval { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .elev .flerval:not(.skyltar) .svarsval { --falt: 42px; gap: 14px; padding: 6px 6px 6px 7px; min-height: 56px; font-size: .9rem; }
+  .elev .flerval:not(.skyltar) .svarsval::before { width: 28px; height: 28px; font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fraga__namn { animation: none; } .fraga__fot .pt-framsteg > span, .lagen button::after { transition: none; } }
+/* Bredvid en flagga är det trångt, så där blir texten mindre */
+.fraga:has(.flaggruta:not([hidden])) h2 { font-size: 1.15rem; hyphens: manual; -webkit-hyphens: manual; }
