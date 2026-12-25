@@ -1,4 +1,4 @@
-/* kartAD: länken, lärarens sida och utskriften. Elevens del finns i elev.js.
+/* ADlas: länken, lärarens sida och utskriften. Elevens del finns i elev.js.
    Hela övningen ligger i länken efter #, som aldrig skickas till någon server:
      #uppgift=lander&start=klicka&urval=SENODK&titel=Norden   elevens övning
      #skapa=lander&start=klicka&urval=SENODK&titel=Norden     samma övning, öppen för ändring
@@ -37,7 +37,7 @@ async function visa() {
     if (vy) vy.stang();
     vy = null; $('laddfel').hidden = true;
     $('logga').href = '#'; $('logga').querySelector('.pt-dold').hidden = false;
-    document.title = 'kartAD';
+    document.title = 'ADlas';
     visaVy('start');
     return Startvy.visa();
   }

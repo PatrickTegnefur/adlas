@@ -1,4 +1,4 @@
-/* kartAD:s startvy, i samma stil som matematiksidan: toppdel med skolans gradient och bildkort */
+/* ADlas startvy, i samma stil som matematiksidan: toppdel med skolans gradient och bildkort */
 :root { --topp: 256px; --mork: #100e28; --glob-hav: #fff; --glob-land: #100e28; --glob-nat: #C9C6D6;
   --toppbild: url("../bild/veck-ljus.svg"), linear-gradient(120deg, #66C7C2 0%, #FDD785 50%, #EC6095 100%); }
 :root[data-theme="dark"] { --glob-hav: #2B2A33; --glob-land: #E6E5E1; --glob-nat: #55535F; --toppbild: url("../bild/veck-mork.svg"), linear-gradient(180deg, #212121, #1B1A21); }
