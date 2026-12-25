@@ -4,6 +4,7 @@
      #skapa=lander&start=klicka&urval=SENODK&titel=Norden     samma övning, öppen för ändring
    Andra kartor än Europa har också till exempel karta=af.
    Utan urval gäller platserna som är valda från början: #uppgift=lander&karta=af. Så ser länkarna på startvyn ut.
+   urval=alla tar med allt på kartan, och pass=kort börjar med tio slumpade frågor.
    Utan något efter # visas startvyn (startvy.js). */
 function lankensKarta() {
   const kod = new URLSearchParams(location.hash.slice(1)).get('karta');
@@ -17,7 +18,8 @@ function lasLank() {
   const koder = new Set((p.get('urval') || '').match(/[A-Z]{2}/g) || []);
   const urval = mojliga(typ).filter(id => koder.has(id));
   const titel = (p.get('titel') || '').slice(0, 60).trim() || TYPER[typ].titel;
-  if (lage === 'uppgift' && !p.has('urval')) return { lage, typ, start, urval: forval(typ), titel, fardig: true };
+  const alla = p.get('urval') === 'alla';
+  if (lage === 'uppgift' && (alla || !p.has('urval'))) return { lage, typ, start, urval: alla ? mojliga(typ) : forval(typ), titel, fardig: true, kort: p.get('pass') === 'kort' };
   if (lage === 'uppgift' && urval.length) return { lage, typ, start, urval, titel };
   return { lage: 'skapa', typ, start, urval: p.has('urval') ? urval : forval(typ), titel };
 }

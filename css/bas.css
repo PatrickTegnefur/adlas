@@ -8,3 +8,6 @@
 .pt .tillbaka { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text); font-weight: 500; }
 .tillbaka .pil { width: 20px; height: 20px; transform: scaleX(-1); }
 .pt a.tillbaka:hover > .pil { transform: scaleX(-1) translateX(4px); }
+
+/* På pekskärm finns ingen muspekare. Utan det här blir en knapp ljusare om man nyss tryckt på samma ställe. */
+@media (hover: none) { .pt-knapp:hover { filter: none; } }

@@ -105,7 +105,6 @@
 .karta .plattyta.svarston { fill-opacity: .7; }
 .karta .plattyta.tryckt { fill: var(--text); fill-opacity: .2; }
 .karta .flod.svarston { fill: none; stroke-width: 7; }
-.flerval .pt-knapp.fel { background: var(--rod-ljus); border-color: var(--rod-djup); color: var(--rod-djup); }
 @keyframes ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
 @keyframes puls { from { stroke-width: 12; } }
 @keyframes svarston { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
@@ -139,8 +138,6 @@
 .valrad { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
 .svarsrad { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .svarsrad .falt { flex: 1 1 200px; font-size: 1.1rem; }
-.flerval { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; margin-bottom: 12px; }
-.flerval .pt-knapp { width: 100%; }
 .minne { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); font-size: .9rem; }
 .minne p { margin: 0; }
 .lankknapp { padding: 0 4px; }
@@ -169,7 +166,7 @@
 :where(:root[data-theme="dark"]) .prov.linje.langs { border-color: var(--gul); }
 .pt-sidfot { flex-wrap: wrap; }
 .pt-sidfot #andra { margin-left: 16px; }
-@media (max-width: 480px) { .flerval { grid-template-columns: 1fr 1fr; } .flerval .pt-knapp { padding: 10px 8px; } .elev .pt-pillar { gap: 5px; } .elev .pt-pill { padding: 6px 10px; } .svarsrad { flex-wrap: nowrap; } .svarsrad .falt { flex-basis: 80px; } .svarsrad .pt-knapp { padding: 10px 12px; } .pt-kort { padding: 16px; } .pt-main { padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 480px) { .elev .pt-pillar { gap: 5px; } .elev .pt-pill { padding: 6px 10px; } .svarsrad { flex-wrap: nowrap; } .svarsrad .falt { flex-basis: 80px; } .svarsrad .pt-knapp { padding: 10px 12px; } .pt-kort { padding: 16px; } .pt-main { padding-left: 8px; padding-right: 8px; } }
 
 /* Flaggor */
 .flagga { height: 18px; width: auto; border: 1px solid var(--grans); }

@@ -20,6 +20,14 @@ const Startvy = (() => {
     { namn: 'EU, Nato och Norden', karta: 'eu', filter: 'teman', bild: 'stjarnor', ova: [['medlem', 'Europa'], ['medlem', 'Världen', 'va']] },
     { namn: 'Kartprojektioner', filter: 'teman', bild: 'projektion', ova: [], lank: 'kartprojektioner/', text: 'Hur stort är Grönland egentligen? Dra länderna över kartan och jämför.' }
   ];
+  /* Raden Öva direkt: tio slumpade frågor med fyra svar att välja på */
+  const DIREKT = [
+    { namn: 'Europas länder', typ: 'lander', karta: 'eu' },
+    { namn: 'Världens flaggor', typ: 'flaggor', karta: 'va', alla: true },
+    { namn: 'Europas huvudstäder', typ: 'stader', karta: 'eu' },
+    { namn: 'Sveriges landskap', typ: 'landskap', karta: 'se' },
+    { namn: 'Världens länder', typ: 'lander', karta: 'va' }
+  ];
   const FILTER = { alla: 'Alla', nara: 'Nära oss', varlden: 'Världen', teman: 'Teman' };
   /* Här kan jordgloben stanna: namn, longitud, latitud */
   const PLATSER = [['Stockholm', 18, 59], ['Kilimanjaro', 37, -3], ['Mount Everest', 87, 28], ['Amazonfloden', -58, -3], ['Tokyo', 139, 36], ['Kairo', 31, 30],
@@ -48,11 +56,20 @@ const Startvy = (() => {
     const lank = k.lank || hash(k, k.ova[0][0]);
     return `<article class="tema in" style="--i:${nr}">
       <a class="tema__bild" href="${lank}" tabindex="-1" aria-hidden="true">${falt(i)}<svg class="figur" viewBox="0 0 320 170"${k.karta === 'eu' ? ' preserveAspectRatio="xMaxYMid"' : ''}>${k.bild ? BILD[k.bild] : kartbild(k)}</svg></a>
-      <div class="tema__text"><h3>${k.namn}</h3>${k.text ? `<p>${k.text}</p>` : ''}
+      <div class="tema__text"><h4>${k.namn}</h4>${k.text ? `<p>${k.text}</p>` : ''}
         <div class="val">${k.lank ? `<a href="${k.lank}">Öppna${PIL}</a>` : k.ova.map(([typ, namn, karta]) => `<a href="${hash(k, typ, karta)}"><span class="pt-dold">${k.namn}: </span>${namn}</a>`).join('')}</div>
       </div></article>`;
   }
+  const direktlank = (typ, karta, alla) => `${hash({ karta }, typ)}&start=flerval&pass=kort${alla ? '&urval=alla' : ''}`;
+  function ritaDirekt() {
+    const slump = KORT.flatMap(k => k.ova.filter(([typ]) => typ !== 'medlem').map(([typ]) => [typ, k.karta]));
+    const [typ, karta] = slump[Math.floor(Math.random() * slump.length)];
+    const ruta = (namn, lank, tecken) => `<a href="${lank}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20"/>${tecken}</svg>${namn}</a>`;
+    $('direkt').innerHTML = DIREKT.map(d => ruta(d.namn, direktlank(d.typ, d.karta, d.alla), '<path d="M16 12.5v15l12-7.5z"/>')).join('')
+      + ruta('Överraska mig', direktlank(typ, karta), '<path class="fraga-tecken" d="M15 16a5 5 0 1 1 7 4.6c-1.5.7-2 1.5-2 3.4M20 28.5v.1"/>');
+  }
   function ritaKort() {
+    $('direktruta').hidden = filter !== 'alla';      // den som filtrerar vill se korten direkt
     document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === filter));
     const visas = KORT.filter(k => filter === 'alla' || k.filter === filter);
     $('teman').innerHTML = visas.map((k, nr) => kort(k, KORT.indexOf(k), nr)).join('');
@@ -171,5 +188,5 @@ const Startvy = (() => {
   const banner = document.querySelector('.pt-banner'), skugga = () => banner.classList.toggle('skrollad', scrollY > 2);
   addEventListener('scroll', skugga, { passive: true }); skugga();
 
-  return { visa() { ritaFortsatt(); ritaKort(); snurra(); }, minns, glom() { try { localStorage.removeItem(SENAST); } catch (e) { /* privat läge */ } } };
+  return { visa() { ritaFortsatt(); ritaDirekt(); ritaKort(); snurra(); }, minns, glom() { try { localStorage.removeItem(SENAST); } catch (e) { /* privat läge */ } } };
 })();
