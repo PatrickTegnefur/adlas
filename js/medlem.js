@@ -87,20 +87,19 @@ function visaMedlemsurval(id) {
 /* Ett blad per uppgift: eleven färglägger länderna, facit visar dem ifyllda */
 function medlemsblad(u, id, facit) {
   const p = plats('medlem', id), div = document.createElement('section'), huvud = document.createElement('div');
-  div.className = 'blad medlemsblad'; huvud.className = 'bladhuvud';
-  if (KARTA.bredd / KARTA.hojd > 1.6) div.classList.add('bred');
-  const h = document.createElement('h2'); h.textContent = `${u.titel}: ${p.namn}` + (facit ? ' – facit' : '');
+  div.className = 'blad'; huvud.className = 'bladhuvud';
+  const h = document.createElement('h2'); h.textContent = `${u.titel}${/[?!.]$/.test(u.titel) ? '' : ':'} ${p.namn}` + (facit ? ' – facit' : '');
   huvud.append(h);
   if (!facit) { const n = document.createElement('span'); n.textContent = 'Namn:'; huvud.append(n); }
   const text = document.createElement('p');
   text.textContent = facit ? p.info : `Färglägg alla länder som ${p.som}. Det är ${p.med.length} länder på kartan.`;
-  const rad = document.createElement('div'); rad.className = 'bladrad';
-  const svg = svgElement('svg', { viewBox: `0 0 ${KARTA.bredd} ${KARTA.hojd}` }, rad);
+  huvud.append(text);
+  const svg = svgElement('svg', { viewBox: `0 0 ${KARTA.bredd} ${KARTA.hojd}` }, div);
   svgElement('rect', { class: 'hav', width: KARTA.bredd, height: KARTA.hojd }, svg);
   const fyll = (land, e) => { if (facit && p.med.includes(land)) e.classList.add('ifylld'); };
   ritaPlatser(svg, 'lander', mojliga('lander'), fyll);
   for (const l of TYPER.lander.platser) if (l.liten) fyll(l.id, svgElement('circle', { class: 'markor', cx: l.x, cy: l.y, r: 4 }, svg));
-  div.append(huvud, text, rad);
+  div.prepend(huvud);
   if (facit) { const lista = document.createElement('p'); lista.textContent = iNamnordning('lander', p.med).map(l => namnPa('lander', l)).join(', ') + '.'; div.append(lista); }
   const kalla = document.createElement('p'); kalla.className = 'kalla'; kalla.textContent = 'Kartdata: Natural Earth. Skapad av Patrick Tegnefur.';
   div.append(kalla);

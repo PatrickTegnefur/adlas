@@ -9,6 +9,7 @@ Sidan finns på https://patricktegnefur.github.io/adlas/
 | `index.html` | Hela sidan: startvyn, lärarens sida och elevens övning |
 | `js/startvy.js` | Startvyn. Bildkorten står i listan `KORT` och raden Öva direkt i `DIREKT` |
 | `js/karta.js` | Länken, lärarens sida och utskriften |
+| `js/papper.js` | Passar in varje utskrivet blad på ett A4 med så stor karta som möjligt |
 | `js/elev.js` | Lägena Lär, Flerval, Klicka, Svår och Skriv |
 | `css/knappar.css` | Svarsknapparna i Flerval, och vägskyltarna för städer |
 | `js/medlem.js` | Övningen om EU, Nato och Norden |
@@ -44,7 +45,7 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=3`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=4`.
 Höj siffran på alla ställen i båda HTML-filerna när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar i webbläsaren
