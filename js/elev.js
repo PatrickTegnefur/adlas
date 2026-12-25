@@ -208,23 +208,44 @@ function visaSvarsval(mal) {
   const nara = blanda(narmast(typ, mal, urval).slice(0, 6)).slice(0, 3);
   const fler = narmast(typ, mal, mojliga(typ)).filter(id => !nara.includes(id));
   const val = blanda([mal, ...nara, ...fler.slice(0, 3 - nara.length)]);
-  $('flervalsruta').replaceChildren(...val.map(id => {
+  const ruta = $('flervalsruta'), tangentbord = ruta.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+  ruta.classList.remove('besvarad');
+  ruta.replaceChildren(...val.map((id, i) => {
     const k = document.createElement('button');
-    k.type = 'button'; k.className = 'pt-knapp pt-knapp--sekundar'; k.textContent = namnPa(typ, id);
+    k.type = 'button'; k.className = 'svarsval'; k.textContent = namnPa(typ, id);
+    k.dataset.svar = id; k.dataset.tecken = 'ABCD'[i];
+    k.style.setProperty('--i', i);
     k.addEventListener('click', () => svaraFlerval(id, k));
     return k;
   }));
+  if (tangentbord) ruta.firstChild.focus();
 }
+const PAUS = 750;      // så länge visas det gröna svaret innan nästa fråga kommer
 function svaraFlerval(id, knapp) {
   const o = ovning, mal = o.ko[0], typ = o.u.typ;
-  if (id === mal) return hittad(`Rätt, det var ${namnPa(typ, id)}.`);
+  if (o.vantar) return;
+  if (id === mal) {
+    const text = `Rätt, det var ${namnPa(typ, id)}.`;
+    o.vantar = true; o.start += PAUS;       // pausen räknas inte i elevens tid
+    knapp.classList.add('ratt'); $('flervalsruta').classList.add('besvarad');
+    vy.klass(mal, 'visa', false); vy.klass(mal, 'ratt');
+    sagSvar(text, true);
+    setTimeout(() => { if (ovning === o) { o.vantar = false; vy.klass(mal, 'ratt', false); hittad(text); } }, PAUS);
+    return;
+  }
   o.fel++;
   knapp.disabled = true; knapp.classList.add('fel');
   if (o.fel < 2) return sagSvar(`Det är inte ${namnPa(typ, id)}. Prova igen!`, false);
-  $('flervalsruta').querySelectorAll('button').forEach(k => { k.disabled = k.textContent !== namnPa(typ, mal); });
+  $('flervalsruta').querySelectorAll('button').forEach(k => { k.disabled = k.dataset.svar !== mal; k.classList.toggle('visa', k.dataset.svar === mal); });
   vy.klass(mal, 'visa'); vy.synlig(mal);
   sagSvar(`Det är ${namnPa(typ, mal)}. Klicka på namnet för att gå vidare.`, false);
 }
+/* På en dator går det också att svara med tangenterna A till D */
+document.addEventListener('keydown', e => {
+  const i = 'abcd'.indexOf(e.key.toLowerCase());
+  if (i < 0 || e.key.length > 1 || e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('elev').hidden || $('flervalsruta').hidden) return;
+  $('flervalsruta').children[i].click();
+});
 
 /* ---------- Skriv ---------- */
 $('skrivruta').addEventListener('submit', e => {
