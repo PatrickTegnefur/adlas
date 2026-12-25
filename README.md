@@ -10,7 +10,7 @@ Sidan finns på https://patricktegnefur.github.io/kartad/
 | `js/startvy.js` | Startvyn. Bildkorten står i listan `KORT` och raden Öva direkt i `DIREKT` |
 | `js/karta.js` | Länken, lärarens sida och utskriften |
 | `js/elev.js` | Lägena Lär, Flerval, Klicka, Svår och Skriv |
-| `css/knappar.css` | Svarsknapparna i Flerval: färgbrickor, och vägskyltar för städer |
+| `css/knappar.css` | Svarsknapparna i Flerval, och vägskyltarna för städer |
 | `js/medlem.js` | Övningen om EU, Nato och Norden |
 | `js/minne.js` | Repetition och personbästa |
 | `js/platser.js` | Allt som går att öva på. Medlemsländerna står i `MEDLEMSKAP` |

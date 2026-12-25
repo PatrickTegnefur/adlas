@@ -221,13 +221,6 @@ function visaSvarsval(mal) {
   if (tangentbord) ruta.firstChild.focus();
 }
 const SKYLTAR = ['stader', 'statshuvudstader', 'orter'];     // här är svarsknapparna vägskyltar (css/knappar.css)
-/* Bläcket på färgbrickan sprider sig från fingret */
-$('flervalsruta').addEventListener('pointerdown', e => {
-  const k = e.target.closest('.svarsval');
-  if (!k) return;
-  const r = k.getBoundingClientRect();
-  k.style.setProperty('--x', `${e.clientX - r.left}px`); k.style.setProperty('--y', `${e.clientY - r.top}px`);
-});
 const PAUS = 750;      // så länge visas det gröna svaret innan nästa fråga kommer
 function svaraFlerval(id, knapp) {
   const o = ovning, mal = o.ko[0], typ = o.u.typ;

@@ -1,58 +1,59 @@
-/* Svarsknapparna i Flerval. Vanligast är färgbrickan. När eleven övar på städer blir de vägskyltar (klassen skyltar, se SKYLTAR i elev.js).
+/* Svarsknapparna i Flerval. Vanligast är Veck. När eleven övar på städer blir de vägskyltar (klassen skyltar, se SKYLTAR i elev.js).
    Klasser på knappen: ratt, fel och visa (rätt svar efter två fel). Klassen besvarad på raden: rätt svar är valt och nästa fråga är på väg. */
 .flerval { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-bottom: 14px; }
 .besvarad { pointer-events: none; }
 
-/* ---------- Färgbricka: svaret sprider sig som bläck från fingret (--x och --y sätts i elev.js) ---------- */
-.svarsval { --blek: #C2E9E7; --ton: #A3DDDA; --kant: #66C7C2; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 10px 14px 16px; border: 0; border-radius: 20px;
-  background: linear-gradient(118deg, var(--blek) 0 45%, var(--ton) 45.5%); box-shadow: inset 0 -6px 0 var(--kant); color: #100e28; font: 700 1.08rem/1.2 var(--font-head); text-align: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere;
+/* ---------- Veck: färgfält med vit cirkel. När man svarar fylls knappen från vänster ---------- */
+.svarsval { --falt: 58px; --blek: #C9ECEA; --ton: #66C7C2; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 26px; width: 100%; min-height: 66px; padding: 10px 12px; border: 0; border-radius: 16px;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(16,14,40,.16), 0 6px 18px rgba(16,14,40,.12); color: var(--text); font: 700 1.08rem/1.2 var(--font-head); text-align: left; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   animation: svar-in .4s var(--studs) backwards; animation-delay: calc(var(--i) * 45ms); transition: transform .2s var(--studs), box-shadow .15s, opacity .25s; }
-.svarsval:nth-child(2) { --blek: #FFF0CF; --ton: #FEE4AE; --kant: #F3C15F; }
-.svarsval:nth-child(3) { --blek: #F9CEDE; --ton: #F6B2CB; --kant: #EC6095; }
-.svarsval:nth-child(4) { --blek: #CADFF8; --ton: #AECDF3; --kant: #5B9BE6; }
-.svarsval::before { content: attr(data-tecken); flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.85); font: 700 1rem/1 var(--font-head); }
-.svarsval::after { content: ""; position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: 10px; height: 10px; margin: -5px; border-radius: 47% 53% 60% 40% / 55% 42% 58% 45%; background: var(--black, transparent); transform: scale(0); }
-.svarsval:active { transform: translateY(4px) scale(.98); box-shadow: inset 0 -2px 0 var(--kant); transition-duration: .05s; }
+.svarsval:nth-child(2) { --blek: #FFEFC7; --ton: #FDD785; }
+.svarsval:nth-child(3) { --blek: #FBD3E2; --ton: #EC6095; }
+.svarsval:nth-child(4) { --blek: #D3E4F9; --ton: #5B9BE6; }
+:root[data-theme="dark"] .flerval:not(.skyltar) .svarsval { background: #3B3B41; }
+.svarsval::before { content: attr(data-tecken); flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #100e28; font: 700 1rem/1 var(--font-head); }
+.svarsval::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(150deg, var(--blek) 48%, var(--ton) 49%) 0 0/calc(var(--falt) + 6px) 100% no-repeat, var(--ton); clip-path: inset(0 calc(100% - var(--falt)) 0 0); transition: clip-path .45s cubic-bezier(.3,1.2,.5,1); }
+.svarsval:active { transform: scale(.96); box-shadow: 0 1px 2px rgba(16,14,40,.2); transition-duration: .05s; }
 .svarsval:focus { outline: none; }
 .svarsval:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 /* Bara med mus: på pekskärm ligger muspekarens utseende annars kvar på nästa frågas knapp */
-@media (hover: hover) { .svarsval:enabled:hover { transform: translateY(-2px); } .svarsval:enabled:active { transform: translateY(4px) scale(.98); } }
-.svarsval.ratt { --black: #377A3A; color: #fff; animation: svar-ratt .5s var(--studs); }
-.svarsval.fel { --black: #C42C1A; color: #fff; cursor: default; animation: svar-fel .4s ease-out; }
-.svarsval.ratt::after, .svarsval.fel::after { transform: scale(110) rotate(40deg); animation: black .5s ease-out; }
-.svarsval.ratt::before { content: "\2713\FE0E"; background: #fff; color: #377A3A; }
-.svarsval.fel::before { content: "\2715\FE0E"; background: #fff; color: #C42C1A; }
+@media (hover: hover) { .svarsval:enabled:hover::after { clip-path: inset(0 calc(100% - var(--falt) - 6px) 0 0); } }
+.svarsval.ratt { --blek: #CDE9CE; --ton: #8FD092; color: #100e28; animation: svar-ratt .5s var(--studs); }
+.svarsval.fel { --blek: #FBD5CF; --ton: #F0968A; color: #100e28; cursor: default; animation: svar-fel .4s ease-out; }
+.svarsval.ratt::after, .svarsval.fel::after { background-size: 100% 100%, auto; clip-path: inset(0) !important; }
+.svarsval.ratt::before { content: "\2713\FE0E"; color: #276A2B; }
+.svarsval.fel::before { content: "\2715\FE0E"; color: #C42C1A; }
 .svarsval:disabled:not(.fel), .besvarad .svarsval:not(.ratt) { opacity: .4; }
-.svarsval.visa { box-shadow: inset 0 0 0 4px #100e28; animation: svar-visa .5s var(--studs) .15s 2; }
+.svarsval.visa { box-shadow: 0 0 0 3px var(--rosa-djup); animation: svar-visa .5s var(--studs) .15s 2; }
 
 /* ---------- Vägskylt på två stolpar: rätt vänder skylten till grön, fel ger ett rött streck som när en ort tar slut ---------- */
 .skyltar { row-gap: 4px; perspective: 700px; }
-.skyltar .svarsval { --skylt: #0A5BA8; min-height: 78px; padding: 12px 16px 28px; overflow: visible; border-radius: 0; box-shadow: none; color: #fff; animation-name: skylt-in; animation-duration: .5s;
+:root .skyltar .svarsval { --skylt: #0A5BA8; gap: 12px; min-height: 78px; padding: 12px 16px 28px; overflow: visible; border-radius: 0; box-shadow: none; color: #fff; animation-name: skylt-in; animation-duration: .5s;
   background: linear-gradient(#8A869A 0 0) 22% 100%/6px 24px no-repeat, linear-gradient(#8A869A 0 0) 78% 100%/6px 24px no-repeat; }
 .skyltar .svarsval::before { width: auto; min-width: 28px; height: 28px; border: 2px solid #fff; border-radius: 6px; background: none; color: #fff; font-size: .9rem; }
-.skyltar .svarsval::after { inset: 0 0 16px; width: auto; height: auto; margin: 0; border-radius: 9px; background: var(--skylt); box-shadow: inset 0 0 0 3px var(--skylt), inset 0 0 0 5px #fff, 0 2px 5px rgba(16,14,40,.25); transform: none; transition: background .2s; animation: none; }
+.skyltar .svarsval::after { inset: 0 0 16px; clip-path: none !important; border-radius: 9px; background: var(--skylt); box-shadow: inset 0 0 0 3px var(--skylt), inset 0 0 0 5px #fff, 0 2px 5px rgba(16,14,40,.25); transition: background .2s; }
 .skyltar .svarsval:active { transform: rotate(-1.5deg) scale(.98); }
-.skyltar .svarsval.ratt { --skylt: #1E7A3C; animation: skylt-vand .55s ease-out; }
+:root .skyltar .svarsval.ratt { --skylt: #1E7A3C; color: #fff; animation: skylt-vand .55s ease-out; }
 .skyltar .svarsval.ratt::before { background: #fff; color: #1E7A3C; }
-.skyltar .svarsval.fel { --skylt: #5B6B80; animation: svar-fel .4s ease-out; }
+:root .skyltar .svarsval.fel { --skylt: #5B6B80; color: #fff; animation: svar-fel .4s ease-out; }
 .skyltar .svarsval.fel::after { background: linear-gradient(to top right, transparent calc(50% - 5px), #E8604F calc(50% - 4px) calc(50% + 4px), transparent calc(50% + 5px)) no-repeat, var(--skylt); animation: skylt-streck .35s ease-out; }
+.skyltar .svarsval.visa { box-shadow: none; }
 .skyltar .svarsval.visa::after { box-shadow: inset 0 0 0 3px var(--skylt), inset 0 0 0 5px #fff, 0 0 0 4px var(--rosa); }
 
 @keyframes svar-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes svar-ratt { 40% { transform: scale(1.05); } }
 @keyframes svar-fel { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
 @keyframes svar-visa { 50% { transform: scale(1.04); } }
-@keyframes black { from { transform: scale(0); } }
 @keyframes skylt-in { from { opacity: 0; transform: translateY(40px) rotate(3deg); } }
 @keyframes skylt-vand { 45% { transform: rotateX(88deg); } }
 @keyframes skylt-streck { from { background-size: 0 0, auto; } to { background-size: 100% 100%, auto; } }
 @media (max-width: 480px) {
   .flerval { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .svarsval { gap: 9px; padding: 8px 10px 14px; font-size: .95rem; }
+  .svarsval { --falt: 48px; gap: 19px; padding: 8px 6px 8px 9px; font-size: .93rem; }
   .svarsval::before { width: 30px; height: 30px; font-size: .9rem; }
   .skyltar { row-gap: 4px; }
-  .skyltar .svarsval { gap: 7px; padding: 10px 11px 26px; font-size: .93rem; }
+  :root .skyltar .svarsval { gap: 7px; padding: 10px 11px 26px; font-size: .93rem; }
   .skyltar .svarsval::before { min-width: 24px; height: 24px; font-size: .8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .svarsval, .svarsval::after { animation: none !important; transition: none; } }
