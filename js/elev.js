@@ -309,17 +309,20 @@ function visaSvarsval(mal) {
   if (tangentbord) ruta.firstChild.focus();
 }
 const SKYLTAR = ['stader', 'statshuvudstader', 'orter'];     // här är svarsknapparna vägskyltar (css/knappar.css)
-const PAUS = 750;      // så länge visas det gröna svaret innan nästa fråga kommer
+const PAUS = 750, SKYLTPAUS = 1150;      // så länge visas det gröna svaret innan nästa fråga kommer. Skylten snurrar klart först.
 function svaraFlerval(id, knapp) {
   const o = ovning, mal = o.ko[0], typ = o.u.typ;
   if (o.vantar) return;
   if (id === mal) {
     const text = `Rätt, det var ${namnPa(typ, id)}.`;
-    o.vantar = true; o.start += PAUS;       // pausen räknas inte i elevens tid
-    knapp.classList.add('ratt'); $('flervalsruta').classList.add('besvarad');
+    const skylt = SKYLTAR.includes(typ), paus = skylt ? SKYLTPAUS : PAUS;
+    o.vantar = true; o.start += paus;       // pausen räknas inte i elevens tid
+    knapp.classList.add('ratt');
+    if (skylt) knapp.append(Object.assign(document.createElement('span'), { className: 'konfetti' }));
+    $('flervalsruta').classList.add('besvarad');
     vy.klass(mal, 'visa', false); vy.klass(mal, 'ratt');
     sagSvar(text, true);
-    setTimeout(() => { if (ovning === o) { o.vantar = false; vy.klass(mal, 'ratt', false); hittad(text); } }, PAUS);
+    setTimeout(() => { if (ovning === o) { o.vantar = false; vy.klass(mal, 'ratt', false); hittad(text); } }, paus);
     return;
   }
   o.fel++;
