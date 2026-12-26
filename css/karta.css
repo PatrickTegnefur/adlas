@@ -9,6 +9,14 @@
 .karta { display: block; width: 100%; aspect-ratio: var(--kvot, 1.209); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .karta path { stroke: var(--grans); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .karta .ovrigt { fill: var(--grannland); stroke: var(--grans); stroke-width: .75; }
+/* Områden som inte är länder går att klicka på. Omstridda är randiga, som i en vanlig kartbok. */
+.karta .nyfiken { cursor: pointer; }
+.karta .nyfiken:focus { outline: none; }
+.karta .nyfiken:focus-visible { stroke: var(--accent); stroke-width: 4; }
+.karta .omstritt { fill: url(#omstritt); }
+#omstritt rect { fill: var(--grannland); }
+#omstritt line { stroke: var(--gra); stroke-width: 2.5; }
+.prov.omstritt { background: repeating-linear-gradient(45deg, var(--grannland) 0 3px, var(--gra) 3px 5px); }
 .prov.ej { background: var(--grannland); }
 .karta .sjo { fill: var(--hav); stroke: none; pointer-events: none; }
 .karta .ram { fill: var(--hav); stroke: var(--grans); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

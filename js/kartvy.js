@@ -1,9 +1,10 @@
 /* Ritar kartan och sköter klick, zoom och panorering.
-   const vy = Kartvy(ruta, { typ, urval, klickbara, klick })
+   const vy = Kartvy(ruta, { typ, urval, klickbara, klick, nyfiken })
      typ        en av typerna i platser.js, t.ex. "lander"
      urval      koder för platserna som ritas, t.ex. ["SE", "NO"]
      klickbara  koder för platserna som går att klicka på, eller utelämnad för alla på kartan
      klick      funktion som får koden för platsen man klickar på
+     nyfiken    funktion som får ett område som inte är något land, t.ex. Västsahara, när man klickar på det (KARTA.nyfikna)
    vy.klass(id, namn, pa)  sätter eller tar bort en klass på en plats
    vy.etikett(id, text)    skriver ett namn vid en plats
    vy.visaSvar(id, sort, text)  färgar platsen en stund: 'ratt' grön, 'fel' röd, 'ej' grå. Med text visas namnet också
@@ -31,6 +32,7 @@ function ritaPlatser(svg, typ, ids, lagg) {
   if (arNatur(typ)) svg.classList.add('natur', ...(arNara() ? ['nara'] : []));
   for (const p of platser) if (p.form === 'hav') lagg(p.id, svgElement('path', { class: 'havsyta', d: p.d }, svg));
   svgElement('path', { class: 'ovrigt', d: KARTA.ovriga }, svg);
+  for (const n of KARTA.nyfikna || []) svgElement('path', { class: 'ovrigt', d: n.d, 'data-nyfiken': n.id }, svg);
   for (const r of KARTA.ramar || []) svgElement('rect', { class: 'ram', x: r.x, y: r.y, width: r.w, height: r.h }, svg);   // Alaska och Hawaii
   if (KARTA.ramar) svgElement('text', { class: 'ramtext', x: KARTA.ramar[0].x + 8, y: KARTA.ramar[0].y + 18 }, svg).textContent = 'Alaska och Hawaii: egen skala';
   for (const l of ytorFor(typ)) {
@@ -50,7 +52,7 @@ function ritaPlatser(svg, typ, ids, lagg) {
   if (medPlattor(typ) && typ !== 'granser') svgElement('path', { class: 'plattgrans', d: KARTA.plattgranser }, svg);
 }
 
-function Kartvy(ruta, { typ, urval, klickbara, klick: valj }) {
+function Kartvy(ruta, { typ, urval, klickbara, klick: valj, nyfiken }) {
   const B = KARTA.bredd, H = KARTA.hojd, MAX = KARTA.kod === 'va' ? 24 : 10;
   const gar = klickbara && new Set(klickbara);
   const klick = id => { if (!gar || gar.has(id)) valj(id); else if (gar.size) visaSvar(id, 'ej'); };
@@ -83,9 +85,24 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj }) {
     e.addEventListener('keydown', h => { if (h.key === 'Enter' || h.key === ' ') { h.preventDefault(); klick(id); } });
   });
 
+  /* Områden som inte är länder. De är grå, omstridda är dessutom randiga, och ett klick berättar mer utan att räknas som ett svar. */
+  const nyfikna = new Map(nyfiken && harNyfikna(typ) ? KARTA.nyfikna.map(n => [n.id, n]) : []);
+  const visaNyfiken = n => { visaSvar(n.id, 'ej', n.namn); nyfiken(n); };
+  if ([...nyfikna.values()].some(n => n.omstritt)) {
+    const m = svgElement('pattern', { id: 'omstritt', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, svgElement('defs', {}, svg));
+    svgElement('rect', { width: 7, height: 7 }, m); svgElement('line', { y2: 7 }, m);
+  }
+  nyfikna.forEach((n, id) => {
+    const e = svg.querySelector(`[data-nyfiken="${id}"]`);
+    lagg(id, e);
+    e.classList.add('nyfiken'); e.classList.toggle('omstritt', !!n.omstritt);
+    e.setAttribute('tabindex', '0'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', `${n.namn}, läs mer`);
+    e.addEventListener('keydown', h => { if (h.key === 'Enter' || h.key === ' ') { h.preventDefault(); visaNyfiken(n); } });
+  });
+
   /* ---------- Namnskylt (läget Lär) ---------- */
   let skylt = null;
-  const mittpunkt = id => plats(typ, id);
+  const mittpunkt = id => nyfikna.get(id) || plats(typ, id);
   function placeraSkylt(enhet) {
     const { e, id } = skylt, p = mittpunkt(id), storlek = 17 * enhet;
     e.setAttribute('font-size', storlek); e.setAttribute('stroke-width', 5 * enhet);
@@ -221,6 +238,9 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj }) {
     return id;
   }
 
+  /* Puerto Rico och Falklandsöarna är små på kartan, så det räcker att klicka i närheten */
+  const naraNyfiken = p => [...nyfikna.values()].find(n => Math.hypot(n.x - p.x, n.y - p.y) < 14 * enhetPerPixel());
+
   /* Vilken plats ligger under klicket? */
   function traff(e) {
     const p = tillKarta(e.clientX, e.clientY), enhet = enhetPerPixel();
@@ -238,7 +258,11 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj }) {
   }
   svg.addEventListener('click', e => {
     if (drog) { drog = false; return; }
-    const id = traff(e);
+    const pa = e.target.dataset.nyfiken;
+    let id = traff(e);
+    if (pa && gar && !gar.has(id)) id = pa;       // prickarna som inte går att klicka på ska inte vara i vägen
+    const n = nyfikna.get(id) || (!id && naraNyfiken(tillKarta(e.clientX, e.clientY)));
+    if (n) { ring(tillKarta(e.clientX, e.clientY), enhetPerPixel()); return visaNyfiken(n); }
     if (!gar || gar.size) ring(tillKarta(e.clientX, e.clientY), enhetPerPixel());
     if (id) klick(id);
   });

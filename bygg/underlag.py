@@ -206,6 +206,19 @@ LANDER = {
     "WSM": ("WS", "Samoa", "Apia"),
     "TON": ("TO", "Tonga", "Nuku'alofa"),
 }
+# Områden som inte är självständiga länder och därför är grå på kartan. Trycker eleven där visas namnet och en förklaring.
+# karta: {kod: (namn, förklaring, omstritt)}. Omstridda områden randas. Kontrollerat december 2026.
+NYFIKNA = {
+    "SAH": ("Västsahara", "Området var en spansk koloni till 1975. Marocko styr den största delen, men rörelsen Polisario vill att Västsahara ska bli ett eget land. Enligt FN är frågan ännu inte avgjord", True),
+    "GRL": ("Grönland", "Världens största ö ligger i Nordamerika men hör till Danmark. Grönland styr sig till stor del självt", False),
+    "GUF": ("Franska Guyana", "En del av Frankrike, och därför med i EU, fast det ligger i Sydamerika. Härifrån skjuts europeiska rymdraketer upp", False),
+    "FLK": ("Falklandsöarna", "Styrs av Storbritannien, men Argentina gör anspråk på öarna och kallar dem Malvinas. Länderna krigade om dem 1982", True),
+    "PRI": ("Puerto Rico", "Hör till USA men är ingen delstat. Invånarna är amerikanska medborgare men får inte rösta i USA:s presidentval", False),
+    "NCL": ("Nya Kaledonien", "Hör till Frankrike. Tre gånger mellan 2018 och 2021 röstade invånarna om att bli ett eget land, och det blev nej varje gång", False),
+    "ATA": ("Antarktis", "Ingen äger Antarktis. Länderna har kommit överens om att bara använda världsdelen till fredliga saker, som forskning", False),
+}
+NYFIKNA_PA = {"eu": "GRL", "af": "SAH", "na": "PRI", "sa": "GUF FLK", "oc": "NCL", "va": "SAH ATA"}
+
 # Israels och Palestinas huvudstad är omstridd, så de är inte med bland huvudstäderna
 OM_LANDET = {
     "ISR": "Vilken stad som är huvudstad är omstritt",

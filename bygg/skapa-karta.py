@@ -367,10 +367,18 @@ def gor_lander(blad, mapp):
                 land.update(blad.mitten(fri))
         sara_pa_stader(lander, 3 if blad.ytriktig_varld else 9)
     med = set(u.alla(k["grupper"]).split())
+    if blad.kod == "sa":
+        former["GUF"] = max(bitar(former["FRA"]), key=lambda d: d.area)       # resten av Frankrike här är öar i Karibien
+        former["FRA"] = former["FRA"].difference(former["GUF"])
+    nyfikna = []
+    for kod in u.NYFIKNA_PA.get(blad.kod, "").split():
+        namn, om, omstritt = u.NYFIKNA[kod]
+        nyfikna.append({"id": kod, "namn": namn, "om": om, **({"omstritt": True} if omstritt else {}), **blad.mitten(former[kod]), "d": bana(former[kod])})
+        med.add(kod)
     ovriga = "".join(bana(g) for kod, g in former.items() if kod not in med)
     storst = 3 if blad.europa else 0 if blad.ytriktig_varld else 1
     sjoar = "".join(bana(blad.till_blad(shape(f["geometry"]))) for f in las(mapp, "sjoar") if f["properties"]["scalerank"] <= storst)
-    return {"lander": lander, "ovriga": ovriga, "sjoar": sjoar}
+    return {"lander": lander, "ovriga": ovriga, **({"nyfikna": nyfikna} if nyfikna else {}), "sjoar": sjoar}
 
 
 def gor_sverige(blad, mapp):

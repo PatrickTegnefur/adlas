@@ -150,6 +150,7 @@ const OMRADEN = {
 };
 const omradeFor = typ => Object.keys(OMRADEN).find(o => OMRADEN[o].med(typ));
 const lagenFor = typ => TYPER[typ].lagen || Object.keys(LAGEN);
+const harNyfikna = typ => !!KARTA.nyfikna && !arNatur(typ) && typ !== 'varldsdelar';      // områden att vara nyfiken på, se kartvy.js
 const arNatur = typ => ['hav', 'sjoar', 'floder', 'berg', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ);
 /* Det som ritas ut som hjälp i bakgrunden: plattgränser, gradnät eller tidszoner */
 const HJALPLINJER = { plattgrans: ['Gräns mellan plattor', medPlattor], gradnat: ['Var trettionde grad', typ => typ === 'koordinater'],
