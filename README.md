@@ -47,10 +47,14 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=10`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=11`.
 Höj siffran på alla ställen i båda HTML-filerna när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar i webbläsaren
 
 Elevens repetition, personbästa och senaste övning sparas bara i webbläsaren (localStorage), utan namn. Inget skickas till någon server.
 Varje sida har en spärr (Content-Security-Policy) som stoppar försök att skicka uppgifter. Nya sidor ska ha samma rad.
+
+## Villkor
+
+© Patrick Tegnefur. Använd gärna verktygen i din undervisning och låt dig inspireras, men kopiera eller publicera inte koden och innehållet vidare utan samtycke. Hela texten finns i [LICENSE.md](LICENSE.md).
