@@ -9,12 +9,27 @@
 [data-vy="start"] .pt-banner:not(.skrollad) { box-shadow: none; border-bottom: 0 !important; }
 .topp { position: relative; height: calc(var(--topp) - 64px); background-position: 0 -64px; border-bottom: 3px solid var(--text); overflow: hidden; }
 .topp__in { position: relative; height: 100%; max-width: var(--max); margin: 0 auto; padding: 22px 16px 0; }
-.pt .topp h2 { margin: 0 0 18px; font-size: clamp(1.7rem, 1.1rem + 2.8vw, 3.2rem); }
-.filter { position: relative; z-index: 1; display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--surface); box-shadow: 0 6px 24px rgba(16,14,40,.16); }
-.filter button { min-height: 48px; padding: 6px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 500 1.05rem var(--font-body); white-space: nowrap; cursor: pointer; transition: background .2s, transform .25s var(--studs); }
-.filter button:hover { background: var(--surface2); }
+.pt .topp h2 { margin: 0; font-size: var(--rubrik); line-height: 1.2; white-space: nowrap; }
+
+/* Filtret ser ut att ligga i toppdelen, men är ett eget lager över hela sidan. Därför kan det fästa under bannern när man rullar. */
+#start { --rubrik: min(clamp(1.7rem, 1.1rem + 2.8vw, 3.2rem), (100vw - 32px) / 10.4); display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+#start > .topp { grid-area: 1 / 1; }
+#start > main { grid-area: 2 / 1; width: 100%; }
+.filterrad { grid-area: 1 / 1 / 3 / 2; align-self: start; position: sticky; top: 58px; z-index: 90; width: 100%; max-width: var(--max); margin: calc(22px + var(--rubrik) * 1.2 + 10px) auto 0; padding: 6px 16px; pointer-events: none; }
+/* Fäst: en tät rad under bannern, så att korten aldrig skymtar bakom knapparna */
+.filterrad::before { content: ""; position: absolute; inset: 6px -100vw 0; background: var(--bg); box-shadow: 0 1px 0 var(--border), 0 8px 20px rgba(16,14,40,.1); opacity: 0; transition: opacity .2s; }
+.filterrad.fast::before { opacity: 1; }
+[data-vy="start"] { scroll-padding-top: 136px; }
+.filter { position: relative; display: inline-flex; gap: 4px; max-width: 100%; padding: 5px; pointer-events: auto; border-radius: 999px; background: var(--surface); box-shadow: 0 6px 24px rgba(16,14,40,.16); transition: padding .25s, box-shadow .25s; }
+.filter button { position: relative; min-height: 48px; padding: 6px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 500 1.05rem var(--font-body); white-space: nowrap; cursor: pointer; transition: color .25s, min-height .25s, transform .25s var(--studs); }
+@media (hover: hover) { .filter button:not([aria-pressed="true"]):hover { background: var(--surface2); } }
 .filter button:active { transform: scale(.94); }
-.filter button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.filter button[aria-pressed="true"] { color: var(--on-accent); }
+/* Den mörka markeringen glider till det valda filtret (flyttas i startvy.js) */
+.filter__val { position: absolute; top: 5px; bottom: 5px; left: 0; width: var(--b, 0); border-radius: 999px; background: var(--accent); transform: translateX(var(--x, 0)); transition: transform .4s cubic-bezier(.3,1.25,.5,1), width .3s, top .25s, bottom .25s; }
+.fast .filter { margin-top: 4px; padding: 2px; box-shadow: 0 0 0 1px var(--border); }
+.fast .filter button { min-height: 44px; }
+.fast .filter__val { top: 2px; bottom: 2px; }
 
 /* Jordgloben går upp bakom kanten */
 .glob { position: absolute; right: 24px; top: 14px; width: 290px; height: 290px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: pan-y; }
@@ -75,12 +90,16 @@
   a:hover > .pil { transform: translateX(5px); }
 }
 .in { animation: in .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+/* Byte av filter: korten glider ut åt ena hållet och de nya in från det andra, åt samma håll som markeringen */
+.teman.ut { opacity: 0; transform: translateX(calc(var(--hall) * -36px)); transition: opacity .16s ease-in, transform .16s ease-in; }
+.teman.byt .in { animation-name: in-sida; animation-duration: .45s; }
+@keyframes in-sida { from { opacity: 0; transform: translateX(calc(var(--hall) * 56px)); } }
 @keyframes in { from { opacity: 0; transform: translateY(26px); } }
 @media (max-width: 860px) { .globplats { display: none; } }
 @media (max-width: 700px) {
   :root { --topp: 340px; }
-  .pt .topp h2 { margin-bottom: 14px; }
-  .filter button { padding: 6px 14px; font-size: 1rem; }
+  .filterrad { margin-top: calc(22px + var(--rubrik) * 1.2 + 8px); }
+  .filter button { padding: 6px 14px; font-size: min(1rem, (100vw - 168px) / 13.5); }     /* ryms även med stor text */
   .glob { width: 204px; height: 204px; right: 12px; top: 138px; }
   .globplats { display: block; right: auto; left: 16px; bottom: 20px; }
   .direkt { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -89,5 +108,6 @@
   .genvagar, .teman { gap: 16px; }
   .tema__bild { height: 150px; }
 }
-@media (prefers-reduced-motion: reduce) { .in { animation: none; } .tema, .figur .r, .pil, .globplats { transition: none; } }
-@media print { .topp { display: none !important; } }
+@media (max-width: 380px) { .filter { gap: 0; } .filter button { padding: 6px 9px; font-size: min(1rem, (100vw - 116px) / 13.5); } }
+@media (prefers-reduced-motion: reduce) { .in, .teman.byt .in { animation: none; } .teman.ut, .filter__val { transition: none; } .tema, .figur .r, .pil, .globplats { transition: none; } }
+@media print { .topp, .filterrad { display: none !important; } }
