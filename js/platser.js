@@ -4,7 +4,7 @@
    bytKarta('af') gör Afrika till den aktuella kartan: KARTA är kartans data och TYPER det som går att öva på.
 
    En plats har: id (två bokstäver, används i länken), namn, grupp, x och y (mitten på kartan),
-   form (land, prick, hav, sjo, flod, berg, platta eller risk) och ibland d (SVG-bana), info, flagga, liten, inom och aven.
+   form (land, prick, hav, sjo, flod, berg, platta, risk eller zon) och ibland d (SVG-bana), info, flagga, liten, inom och aven.
    "inom": ett klick på Egeiska havet godkänns också när frågan är Medelhavet.
    "aven": andra namn som godkänns i läget Skriv. */
 const $ = id => document.getElementById(id);
@@ -39,6 +39,7 @@ const MEDLEMSKAP = {
       info: 'Åtta länder med områden i Arktis. Danmark är med genom Grönland. Urfolk, bland annat samerna, har egna platser.' }
   ]
 };
+const ZONBLAD = 'Skriv numret i rätt områden på kartan, eller färglägg varje zon och dess ruta i samma färg. En zon kan finnas på flera ställen.';
 let KARTA = null;
 let TYPER = {};
 
@@ -120,6 +121,12 @@ function bytKarta(kod) {
         blad: 'Skriv numret vid rätt prick på kartan. N = nord, S = syd, Ö = öst, V = väst.', platser: KARTA.koordinater.map(p => ({ ...p, form: 'prick' })) },
       tider: { knapp: 'Tidszoner', titel: 'Vad är klockan i världen?', antal: ['klockslag valt', 'klockslag valda'], fraga: 'Klockan är 12.00 i Sverige. Vad är den vid pricken?', siffror: 'Skriv till exempel 18.00',
         klicka: 'Klockan är 12.00 i Sverige. Klicka där den är', blad: 'Klockan är 12.00 i Sverige på vintern. Skriv numret vid pricken där klockan är så mycket.', platser: KARTA.tider.map(p => ({ ...p, form: 'prick' })) }
+    }),
+    ...(KARTA.klimat && {
+      klimat: { knapp: 'Klimatzoner', titel: 'Klimatzoner', antal: ['zon vald', 'zoner valda'], fraga: 'Vad heter klimatzonen?', blad: ZONBLAD,
+        platser: KARTA.klimat.map(p => ({ ...p, form: 'zon' })) },
+      vaxter: { knapp: 'Växtlighet', titel: 'Växtlighet i världen', antal: ['zon vald', 'zoner valda'], fraga: 'Vad växer i den markerade zonen?', blad: ZONBLAD,
+        platser: KARTA.vaxter.map(p => ({ ...p, form: 'zon' })) }
     })
   };
   if (MEDLEMSKAP[kod]) TYPER.medlem = { knapp: 'Vilka länder är med?', titel: 'Vilka länder är med?', antal: ['uppgift vald', 'uppgifter valda'], lagen: ['lar', 'klicka'],
@@ -139,23 +146,27 @@ const sammaKoder = (a, b) => (arStat(a) && arStat(b)) || [a, b].every(t => ['del
 const arRisk = typ => ['plattor', 'granser', 'vulkaner', 'jordbavningar', 'sarbara'].includes(typ);
 const medPlattor = typ => arRisk(typ) && typ !== 'sarbara';                   // plattgränserna ritas ut
 const arGrad = typ => ['gradlinjer', 'koordinater', 'tider'].includes(typ);
+const arZon = typ => ['klimat', 'vaxter'].includes(typ);                     // stora zoner i egna färger, se kartvy.js
 const arLinje = typ => ['floder', 'granser', 'gradlinjer'].includes(typ);     // smala linjer: den närmaste räknas
 /* Läraren väljer först ett område. kartor: där det finns något att öva på. med: vilka typer som hör dit. */
 const OMRADEN = {
   lander: { namn: 'Länder och städer', kartor: Object.keys(KARTNAMN), med: typ => !arNatur(typ) && typ !== 'medlem' },
-  natur: { namn: 'Hav, berg och öar', kartor: Object.keys(KARTNAMN).filter(k => k !== 'us'), med: typ => arNatur(typ) && !arRisk(typ) && !arGrad(typ) },
+  natur: { namn: 'Hav, berg och öar', kartor: Object.keys(KARTNAMN).filter(k => k !== 'us'), med: typ => arNatur(typ) && !arRisk(typ) && !arGrad(typ) && !arZon(typ) },
   jorden: { namn: 'Plattor och sårbara platser', kartor: ['va'], med: typ => arRisk(typ) },
+  klimat: { namn: 'Klimat och växtlighet', kartor: ['va'], med: typ => arZon(typ) },
   gradnat: { namn: 'Gradnät och tid', kartor: ['va'], med: typ => arGrad(typ) },
   samhalle: { namn: 'EU, Nato och Norden', kartor: ['eu', 'va'], med: typ => typ === 'medlem' }
 };
 const omradeFor = typ => Object.keys(OMRADEN).find(o => OMRADEN[o].med(typ));
 const lagenFor = typ => TYPER[typ].lagen || Object.keys(LAGEN);
 const harNyfikna = typ => !!KARTA.nyfikna && !arNatur(typ) && typ !== 'varldsdelar';      // områden att vara nyfiken på, se kartvy.js
-const arNatur = typ => ['hav', 'sjoar', 'floder', 'berg', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ);
+const arNatur = typ => ['hav', 'sjoar', 'floder', 'berg', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ) || arZon(typ);
 /* Det som ritas ut som hjälp i bakgrunden: plattgränser, gradnät eller tidszoner */
 const HJALPLINJER = { plattgrans: ['Gräns mellan plattor', medPlattor], gradnat: ['Var trettionde grad', typ => typ === 'koordinater'],
   tidsnat: ['Var femtonde grad, en timme per steg', typ => typ === 'tider'] };
-const PLATTKALLA = 'Plattor: Peter Bird (2003) via Hugo Ahlenius, Nordpil (ODC-BY)';
+/* Källor som ska stå vid kartan */
+const kallaFor = typ => (medPlattor(typ) ? 'Plattor: Peter Bird (2003) via Hugo Ahlenius, Nordpil (ODC-BY)'
+  : { klimat: 'Klimat: förenklat efter Köppen och Geigers karta, Rubel m.fl. (2016)', vaxter: 'Växtlighet: förenklat efter RESOLVE Ecoregions 2017 (CC BY 4.0)' }[typ] || '');
 const forstaTyp = () => ('lander' in TYPER ? 'lander' : Object.keys(TYPER)[0]);
 /* Den yta som går att klicka på: länder, USA:s delstater, eller Sveriges landskap och län */
 const ytorFor = typ => (['varldsdelar', 'landskap', 'lan'].includes(typ) ? KARTA[typ] : KARTA.delstater || KARTA.lander);

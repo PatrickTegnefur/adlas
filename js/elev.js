@@ -116,8 +116,9 @@ function starta(u, ids) {
   $('hjalplinje').hidden = !hjalp;
   if (hjalp) { $('hjalplinje').lastChild.textContent = hjalp[1][0]; $('hjalplinje').firstChild.className = 'prov linje ' + hjalp[0]; }
   $('skriv').placeholder = TYPER[u.typ].siffror || 'Skriv namnet';
-  $('elev-kalla').hidden = !medPlattor(u.typ);
-  $('elev-kalla').textContent = PLATTKALLA + '.';
+  $('elev-kalla').hidden = !kallaFor(u.typ);
+  $('elev-kalla').textContent = kallaFor(u.typ) + '.';
+  visaZoner();
   visaFlagga(null);
   sagSvar('');
   visaMinne();
@@ -151,6 +152,24 @@ function visaLage(lage) {
 function visaKlar(klar) {
   $('elev').classList.toggle('ar-klar', klar);
   if (klar) scrollTo(0, 0);
+}
+
+/* Zonerna har egna färger. I Lär och när övningen är klar visas vad färgerna betyder, och i Lär går namnen att trycka på. */
+function visaZoner() {
+  const { u: { typ, urval }, lage, missade } = ovning, visas = arZon(typ);
+  $('elev').classList.toggle('ar-zoner', visas);
+  $('zonlista').hidden = !visas;
+  $('zonlista').classList.toggle('vila', lage !== 'lar');
+  if (!visas) return;
+  if (lage === 'lar') urval.forEach(id => vy.klass(id, 'farg'));
+  $('zonlista').replaceChildren(...urval.map(id => {
+    const li = document.createElement('li'), e = document.createElement(lage === 'lar' ? 'button' : 'span'), ruta = document.createElement('span');
+    ruta.className = 'prov zonprov'; ruta.style.setProperty('--zon', plats(typ, id).farg); ruta.classList.toggle('missad', missade.has(id));
+    e.append(ruta, namnPa(typ, id) + (missade.has(id) ? ' (öva mer)' : ''));
+    if (lage === 'lar') { e.type = 'button'; e.addEventListener('click', () => lar(id)); }
+    li.append(e);
+    return li;
+  }));
 }
 
 function visaMinne() {
@@ -242,7 +261,7 @@ function hittad(text) {
   if (o.fel) o.missade.add(id);
   vy.klass(id, 'visa', false); vy.land(id, false);
   vy.visaSvar(id, 'ratt');
-  if (['stader', 'statshuvudstader', 'orter', 'lan', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ)) text += ` ${plats(typ, id).info}.`;
+  if (['stader', 'statshuvudstader', 'orter', 'lan', 'oar'].includes(typ) || arRisk(typ) || arGrad(typ) || arZon(typ)) text += ` ${plats(typ, id).info}.`;
   if (o.fel && ganger < 3) {
     o.ko.splice(Math.min(3, o.ko.length), 0, id);    // kommer tillbaka om några frågor
   } else {
@@ -366,6 +385,7 @@ function klar() {
   $('om').textContent = val.kort ? 'Nytt kort pass' : 'Gör om övningen';
   $('resultat').hidden = false;
   visaMinne();
+  visaZoner();
   visaKlar(true);
 }
 $('ova-missade').addEventListener('click', () => starta(ovning.u, [...ovning.missade]));

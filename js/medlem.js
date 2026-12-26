@@ -6,6 +6,7 @@ function startaMedlem(u) {
   ovning = { u, lage: val.lage, nr: 0 };
   visaLage(val.lage);
   for (const id of ['pass', 'skrivruta', 'flervalsruta', 'minne', 'hjalplinje', 'inte-med', 'omstridda', 'elev-kalla', 'resultat']) $(id).hidden = true;
+  $('zonlista').hidden = true; $('elev').classList.remove('ar-zoner');
   document.querySelectorAll('.risksort, .granssort').forEach(e => { e.hidden = true; });
   document.querySelectorAll('.fragor').forEach(e => { e.hidden = lar; });
   $('larknappar').hidden = !lar;

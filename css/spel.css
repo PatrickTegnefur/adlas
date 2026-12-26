@@ -79,7 +79,8 @@
 @media (max-aspect-ratio: 5/4) { .ar-start .spelplan { display: none; } }
 @media (min-aspect-ratio: 5/4) {
   .elev { --luft: 12px; gap: 12px 16px; grid-template: "topp karta" auto "val karta" 1fr "fot karta" auto / clamp(330px, 29vw, 400px) minmax(0, 1fr); }
-  .spelplan { place-items: center; min-height: 260px; }
+  /* Blir spalten till vänster högre än skärmen rullar den, och kartan stannar kvar */
+  .spelplan { place-items: center; min-height: 260px; position: sticky; top: var(--luft); align-self: start; height: calc(100vh - 2 * var(--luft)); height: calc(100dvh - 2 * var(--luft)); }
   .elev .kartruta { display: flex; }
   .elev .karta { width: min(100cqw - var(--zoom) - 3px, (100cqh - 3px) * var(--kvot, 1.2)); }
   .elev .zoom { flex-direction: column; border-top: 0; border-left: 1.5px solid var(--border); }

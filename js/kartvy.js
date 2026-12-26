@@ -25,10 +25,26 @@ function ritaGradnat(svg, typ) {
   for (const t of KARTA.gradnat.text) svgElement('text', { class: t.glest ? 'gradtal glest' : 'gradtal', x: t.x, y: t.y }, svg).textContent = t.t;
 }
 
+/* Klimatzoner och växtlighet. Zonerna går en bit ut i havet, och havet ritas ovanpå som en yta med hål för allt land.
+   Då följer zonerna kusten utan att den behöver finnas en gång till i kartfilen. Landgränserna är bara svaga hjälplinjer. */
+function ritaZoner(svg, platser, lagg) {
+  const land = KARTA.lander.map(l => l.d || '').join('');
+  svgElement('rect', { class: 'zonbotten', width: KARTA.bredd, height: KARTA.hojd }, svg);
+  for (const p of platser) {
+    const e = svgElement('path', { class: 'zon', d: p.d }, svg);
+    e.style.setProperty('--zon', p.farg);
+    lagg(p.id, e);
+  }
+  svgElement('path', { class: 'zonhav', d: `M0 0H${KARTA.bredd}V${KARTA.hojd}H0Z${KARTA.ovriga}${(KARTA.nyfikna || []).map(n => n.d).join('')}${land}` }, svg);
+  svgElement('path', { class: 'zonland', d: land }, svg);
+  svgElement('path', { class: 'sjo', d: KARTA.sjoar }, svg);
+}
+
 /* Ritar hav, länder och sjöar, och ovanpå dem platserna i ids. Används både på skärm och papper.
    lagg(id, element) anropas för allt som hör till en plats. */
 function ritaPlatser(svg, typ, ids, lagg) {
   const med = new Set(ids), platser = TYPER[typ].platser.filter(p => med.has(p.id));
+  if (arZon(typ)) return ritaZoner(svg, platser, lagg);
   if (arNatur(typ)) svg.classList.add('natur', ...(arNara() ? ['nara'] : []));
   for (const p of platser) if (p.form === 'hav') lagg(p.id, svgElement('path', { class: 'havsyta', d: p.d }, svg));
   svgElement('path', { class: 'ovrigt', d: KARTA.ovriga }, svg);
