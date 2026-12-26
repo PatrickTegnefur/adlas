@@ -135,6 +135,15 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj, nyfiken }) {
   }
 
   /* ---------- Svar direkt på kartan ---------- */
+  /* Är platsens största del bara någon millimeter stor på skärmen? Då får den en tjockare kontur när den markeras (klassen smatt). */
+  function markeraSmatt(e) {
+    if (e.tagName !== 'path') return;
+    const storst = Math.max(...e.getAttribute('d').split('M').filter(Boolean).map(del => {
+      const tal = del.match(/-?[\d.]+/g).map(Number), x = tal.filter((_, i) => i % 2 === 0), y = tal.filter((_, i) => i % 2);
+      return Math.max(Math.max(...x) - Math.min(...x), Math.max(...y) - Math.min(...y));
+    }));
+    e.classList.toggle('smatt', storst < 9 * enhetPerPixel());
+  }
   const SVARSTID = 1600;            // samma tid som animationen svarston i karta.css
   let skyltTid = 0;
   /* En färgad kopia läggs ovanpå platsen och tonar bort, så platsens egen färg behöver inte ändras */
@@ -142,7 +151,8 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj, nyfiken }) {
     svg.querySelectorAll('.svarston').forEach(e => e.remove());
     for (const e of delar.get(id) || []) {
       if (e.matches('.flodtraff')) continue;
-      const kopia = svgElement(e.tagName, { class: `${e.classList[0]} svarston svarston--${sort}` });
+      markeraSmatt(e);
+      const kopia = svgElement(e.tagName, { class: `${e.classList[0]} svarston svarston--${sort}${e.matches('.smatt') ? ' smatt' : ''}` });
       for (const a of ['d', 'cx', 'cy', 'r']) if (e.hasAttribute(a)) kopia.setAttribute(a, e.getAttribute(a));
       e.after(kopia);
       setTimeout(() => kopia.remove(), SVARSTID);
@@ -287,7 +297,7 @@ function Kartvy(ruta, { typ, urval, klickbara, klick: valj, nyfiken }) {
   vakt.observe(svg);
   rita();
   return {
-    klass(id, namn, pa = true) { (delar.get(id) || []).forEach(e => e.classList.toggle(namn, pa)); },
+    klass(id, namn, pa = true) { (delar.get(id) || []).forEach(e => { if (namn === 'visa' && pa) markeraSmatt(e); e.classList.toggle(namn, pa); }); },
     etikett, visaSvar,
     land(id, pa) { const l = svg.querySelector(`[data-land="${id}"]`); if (l) l.classList.toggle('hemland', pa); },
     synlig(id) {

@@ -5,6 +5,10 @@
 :root[data-theme="dark"] .karta .bergsyta.oken:not(.vald, .ovald, .ratt, .trana, .visa, .sedd, .svarston) { fill: #B79F6B; }
 
 /* Kartan */
+/* Konturen på en markerad plats. Tunn, så att öar och trånga kuster inte täcks av sin egen kontur. Tunnast på en liten karta. */
+.karta { --markkant: 1.75; }
+.karta.smal { --markkant: 1.1; }
+.karta :is(circle, .smatt) { --markkant: 3; }      /* prickar och mycket små länder behöver en tydlig kontur för att synas */
 .kartruta { border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--hav); }
 .karta { display: block; width: 100%; aspect-ratio: var(--kvot, 1.209); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .karta path { stroke: var(--grans); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -61,7 +65,7 @@
 .karta .zon.farg, .karta .zon.vald, .karta .zon.ratt, .karta .zon.trana { fill: var(--zon); }
 .karta .zon.trana { fill-opacity: .5; }
 .karta .zon.ovald { fill: var(--gra-ljus); }
-.karta .zon.visa:not(.farg) { fill: var(--rosa); fill-opacity: 1; stroke: var(--rosa-djup); stroke-width: 3; }
+.karta .zon.visa:not(.farg) { fill: var(--rosa); fill-opacity: 1; stroke: var(--rosa-djup); stroke-width: var(--markkant); }
 /* I Lär tonas de andra zonerna ned när en är vald */
 .karta .zon.farg { transition: fill-opacity .25s; }
 .karta:has(.zon.farg.visa) .zon.farg:not(.visa) { fill-opacity: .25; }
@@ -97,12 +101,12 @@
 .karta .plattyta.vald, .karta .plattyta.sedd { fill: var(--teal); fill-opacity: .5; }
 .karta .plattyta.ratt { fill: var(--gron); fill-opacity: .6; }
 .karta .plattyta.trana { fill: var(--orange); fill-opacity: .6; }
-.karta .plattyta.visa { fill: var(--rosa); fill-opacity: .6; stroke: var(--rosa-djup); stroke-width: 3; }
+.karta .plattyta.visa { fill: var(--rosa); fill-opacity: .6; stroke: var(--rosa-djup); stroke-width: var(--markkant); }
 .karta .riskyta.vald, .karta .riskyta.sedd { fill: var(--teal); }
 .karta .riskyta.ovald { fill: var(--gra-ljus); }
 .karta .riskyta.ratt { fill: var(--gron); fill-opacity: 1; }
 .karta .riskyta.trana { fill: var(--orange); fill-opacity: 1; }
-.karta .riskyta.visa { fill: var(--rosa); fill-opacity: 1; stroke: var(--rosa-djup); stroke-width: 3; }
+.karta .riskyta.visa { fill: var(--rosa); fill-opacity: 1; stroke: var(--rosa-djup); stroke-width: var(--markkant); }
 .karta .flod.vald { stroke: var(--teal-djup); }
 .karta .flod.ovald { stroke: var(--gra); opacity: .55; }
 .karta .stad.vald { fill: var(--teal-djup); }
@@ -111,13 +115,13 @@
 .karta .land.trana, .karta .markor.trana, .prov.trana { fill: var(--orange); background: var(--orange); }
 .karta .havsyta.ratt, .karta .havsyta.insjo.ratt, .karta .bergsyta.ratt { fill: var(--gron); fill-opacity: 1; }
 .karta .havsyta.trana, .karta .havsyta.insjo.trana, .karta .bergsyta.trana { fill: var(--orange); fill-opacity: 1; }
-.karta .havsyta.visa, .karta .havsyta.insjo.visa, .karta .bergsyta.visa { fill: var(--rosa); fill-opacity: 1; stroke: var(--rosa-djup); stroke-width: 3; stroke-dasharray: none; }
+.karta .havsyta.visa, .karta .havsyta.insjo.visa, .karta .bergsyta.visa { fill: var(--rosa); fill-opacity: 1; stroke: var(--rosa-djup); stroke-width: var(--markkant); stroke-dasharray: none; }
 .karta .flod.ratt { stroke: var(--gron-djup); stroke-width: 4; }
 .karta .flod.trana { stroke: var(--orange-djup); stroke-width: 4; }
 .karta .flod.visa { stroke: var(--rosa-djup); stroke-width: 6; }
 .karta .stad.ratt { fill: var(--gron-djup); }
 .karta .stad.trana { fill: var(--orange); stroke: var(--orange-djup); }
-.karta .land.visa, .karta .markor.visa { fill: var(--rosa); stroke: var(--rosa-djup); stroke-width: 3; }
+.karta .land.visa, .karta .markor.visa { fill: var(--rosa); stroke: var(--rosa-djup); stroke-width: var(--markkant); }
 .karta .stad.visa { fill: var(--rosa); stroke: var(--rosa-djup); stroke-width: 4; }
 .karta .land.utanfor { fill: var(--grannland); cursor: default; }
 .karta .land.sedd, .karta .markor.sedd { fill: var(--teal); }
@@ -126,10 +130,10 @@
 .karta .stad.sedd { fill: var(--teal-djup); }
 .karta .skylt { font-family: var(--font-body); font-weight: 500; fill: var(--text); stroke: var(--surface); stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
 /* Direkt svar på klick: platsen markeras när man trycker, en ring visar var, och sedan färgas platsen en stund */
-.karta .tryckt:not(.flodtraff) { fill-opacity: .5; stroke: var(--text); stroke-width: 3; }
+.karta .tryckt:not(.flodtraff) { fill-opacity: .5; stroke: var(--text); stroke-width: var(--markkant); }
 .karta .flod.tryckt { stroke-width: 6; }
 .karta .ring { fill: none; stroke: var(--text); stroke-width: 2.5; vector-effect: non-scaling-stroke; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: ring .45s ease-out forwards; }
-.karta .svarston { pointer-events: none; fill-opacity: 1; stroke-width: 4; stroke-dasharray: none; animation: svarston 1.6s ease-out forwards, puls .4s ease-out; }
+.karta .svarston { pointer-events: none; fill-opacity: 1; stroke-width: var(--markkant); stroke-dasharray: none; animation: svarston 1.6s ease-out forwards, puls .4s ease-out; }
 .karta .svarston--ratt { fill: var(--gron); stroke: var(--gron-djup); }
 .karta .svarston--fel { fill: var(--rod); stroke: var(--rod-djup); }
 .karta .svarston--ej { fill: var(--gra); stroke: var(--gra-djup); }
@@ -137,7 +141,7 @@
 .karta .plattyta.tryckt { fill: var(--text); fill-opacity: .2; }
 .karta .flod.svarston { fill: none; stroke-width: 7; }
 @keyframes ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(1); opacity: 0; } }
-@keyframes puls { from { stroke-width: 12; } }
+@keyframes puls { from { stroke-width: 7; } }
 @keyframes svarston { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .karta .ring { display: none; } }
 .zoom { display: flex; justify-content: flex-end; gap: 8px; padding: 6px; background: var(--surface); border-top: 1.5px solid var(--border); }
