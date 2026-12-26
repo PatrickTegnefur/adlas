@@ -68,11 +68,35 @@ const Startvy = (() => {
     $('direkt').innerHTML = DIREKT.map(d => ruta(d.namn, direktlank(d.typ, d.karta, d.alla), '<path d="M16 12.5v15l12-7.5z"/>')).join('')
       + ruta('Överraska mig', direktlank(typ, karta), '<path class="fraga-tecken" d="M15 16a5 5 0 1 1 7 4.6c-1.5.7-2 1.5-2 3.4M20 28.5v.1"/>');
   }
+  const visaValt = () => document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === filter));
   function ritaKort() {
     $('direktruta').hidden = filter !== 'alla';      // den som filtrerar vill se korten direkt
-    document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', b.dataset.filter === filter));
+    visaValt();
     const visas = KORT.filter(k => filter === 'alla' || k.filter === filter);
     $('teman').innerHTML = visas.map((k, nr) => kort(k, KORT.indexOf(k), nr)).join('');
+  }
+
+  /* Den mörka markeringen läggs under det valda filtret */
+  function markera() {
+    const b = $('filter').querySelector(`[data-filter="${filter}"]`), v = $('filter').firstElementChild;
+    v.style.setProperty('--x', b.offsetLeft + 'px'); v.style.setProperty('--b', b.offsetWidth + 'px');
+  }
+  /* Är filtret fäst har man rullat ner. Då börjar det nya urvalet från rubriken, alldeles under filtret. */
+  const arFast = () => $('filterrad').classList.contains('fast');
+  const tillRubriken = behavior => scrollBy({ top: $('valj-karta').getBoundingClientRect().top - 136, behavior });
+  let byte = 0;
+  function bytFilter(nytt) {
+    if (nytt === filter) { if (arFast()) tillRubriken(lugn.matches ? 'instant' : 'smooth'); return; }
+    const fast = arFast(), ordning = Object.keys(FILTER), ruta = $('teman');
+    ruta.style.setProperty('--hall', Math.sign(ordning.indexOf(nytt) - ordning.indexOf(filter)));
+    filter = nytt;
+    visaValt(); markera();
+    ruta.classList.add('ut');
+    clearTimeout(byte);
+    byte = setTimeout(() => {
+      ruta.classList.remove('ut'); ruta.classList.add('byt');
+      ritaKort(); if (fast) tillRubriken('instant');
+    }, lugn.matches ? 0 : 160);
   }
 
   /* ---------- Den senaste övningen, så att eleven kan fortsätta. Sparas bara i webbläsaren. ---------- */
@@ -183,10 +207,14 @@ const Startvy = (() => {
   addEventListener('resize', () => { if (!$('start').hidden) ritaGlob(); });
   new MutationObserver(ritaGlob).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
-  $('filter').innerHTML = Object.entries(FILTER).map(([id, namn]) => `<button type="button" data-filter="${id}">${namn}</button>`).join('');
-  $('filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.filter; ritaKort(); } });
-  const banner = document.querySelector('.pt-banner'), skugga = () => banner.classList.toggle('skrollad', scrollY > 2);
+  $('filter').innerHTML = '<span class="filter__val"></span>' + Object.entries(FILTER).map(([id, namn]) => `<button type="button" data-filter="${id}">${namn}</button>`).join('');
+  $('filter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) bytFilter(b.dataset.filter); });
+  new ResizeObserver(markera).observe($('filter'));
+  const banner = document.querySelector('.pt-banner'), skugga = () => {
+    banner.classList.toggle('skrollad', scrollY > 2);
+    if (!$('start').hidden) $('filterrad').classList.toggle('fast', $('filterrad').getBoundingClientRect().top < 59);   // fäst under bannern
+  };
   addEventListener('scroll', skugga, { passive: true }); skugga();
 
-  return { visa() { ritaFortsatt(); ritaDirekt(); ritaKort(); snurra(); }, minns, glom() { try { localStorage.removeItem(SENAST); } catch (e) { /* privat läge */ } } };
+  return { visa() { $('teman').classList.remove('ut', 'byt'); ritaFortsatt(); ritaDirekt(); ritaKort(); snurra(); }, minns, glom() { try { localStorage.removeItem(SENAST); } catch (e) { /* privat läge */ } } };
 })();
