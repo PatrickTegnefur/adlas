@@ -102,7 +102,7 @@ function medlemsblad(u, id, facit) {
   for (const l of TYPER.lander.platser) if (l.liten) fyll(l.id, svgElement('circle', { class: 'markor', cx: l.x, cy: l.y, r: 4 }, svg));
   div.prepend(huvud);
   if (facit) { const lista = document.createElement('p'); lista.textContent = iNamnordning('lander', p.med).map(l => namnPa('lander', l)).join(', ') + '.'; div.append(lista); }
-  const kalla = document.createElement('p'); kalla.className = 'kalla'; kalla.textContent = 'Kartdata: Natural Earth. Skapad av Patrick Tegnefur.';
+  const kalla = document.createElement('p'); kalla.className = 'kalla'; kalla.textContent = 'Kartdata: Natural Earth. © Patrick Tegnefur.';
   div.append(kalla);
   return div;
 }
