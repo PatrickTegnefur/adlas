@@ -206,6 +206,19 @@ LANDER = {
     "WSM": ("WS", "Samoa", "Apia"),
     "TON": ("TO", "Tonga", "Nuku'alofa"),
 }
+# Områden som inte är självständiga länder och därför är grå på kartan. Trycker eleven där visas namnet och en förklaring.
+# karta: {kod: (namn, förklaring, omstritt)}. Omstridda områden randas. Kontrollerat december 2026.
+NYFIKNA = {
+    "SAH": ("Västsahara", "Området var en spansk koloni till 1975. Marocko styr den största delen, men rörelsen Polisario vill att Västsahara ska bli ett eget land. Enligt FN är frågan ännu inte avgjord", True),
+    "GRL": ("Grönland", "Världens största ö ligger i Nordamerika men hör till Danmark. Grönland styr sig till stor del självt", False),
+    "GUF": ("Franska Guyana", "En del av Frankrike, och därför med i EU, fast det ligger i Sydamerika. Härifrån skjuts europeiska rymdraketer upp", False),
+    "FLK": ("Falklandsöarna", "Styrs av Storbritannien, men Argentina gör anspråk på öarna och kallar dem Malvinas. Länderna krigade om dem 1982", True),
+    "PRI": ("Puerto Rico", "Hör till USA men är ingen delstat. Invånarna är amerikanska medborgare men får inte rösta i USA:s presidentval", False),
+    "NCL": ("Nya Kaledonien", "Hör till Frankrike. Tre gånger mellan 2018 och 2021 röstade invånarna om att bli ett eget land, och det blev nej varje gång", False),
+    "ATA": ("Antarktis", "Ingen äger Antarktis. Länderna har kommit överens om att bara använda världsdelen till fredliga saker, som forskning", False),
+}
+NYFIKNA_PA = {"eu": "GRL", "af": "SAH", "na": "PRI", "sa": "GUF FLK", "oc": "NCL", "va": "SAH ATA"}
+
 # Israels och Palestinas huvudstad är omstridd, så de är inte med bland huvudstäderna
 OM_LANDET = {
     "ISR": "Vilken stad som är huvudstad är omstritt",
@@ -1578,6 +1591,47 @@ OAR_AVEN = {
     "Sinaihalvön": ["Sinai"], "Skandinaviska halvön": ["Skandinavien"], "Balkanhalvön": ["Balkan"], "Kolahalvön": ["Kola"], "Jylland": ["Jutland"],
     "Labradorhalvön": ["Labrador"], "Yucatánhalvön": ["Yucatan"], "Krim": ["Krimhalvön"], "Balearerna": ["Baleariska öarna"],
 }
+
+
+# ---------- Klimatzoner och växtlighet (världskartan) ----------
+# (kod, namn, grupp, färg, vad som räknas dit, andra namn som godkänns, en förklarande mening)
+# Vad som räknas dit: [(klasser i källan, från breddgrad, till breddgrad), ...]. Se zoner.py.
+# Klimatet följer Köppens klasser: 1-4 A, 5-8 B, 9-17 C, 18-29 D, 30-31 E. De fyra zonerna är de som skolans läroböcker brukar ha.
+_TEMPERERAT = [6, 8, 10, 11, 17]        # stäpp, öken och havsklimat med kalla vintrar. Räknas som subtropiskt nära ekvatorn.
+KLIMATZONER = [
+    ("TR", "Tropiska zonen", "Klimatzoner", "#F0894A", [([1, 2, 3, 4], -90, 90)], ["Tropisk", "Tropiskt", "Tropiskt klimat", "Tropikerna"],
+     "Varmt året runt. Även den kallaste månaden är minst 18 grader i medeltal"),
+    ("SU", "Subtropiska zonen", "Klimatzoner", "#F9D65F", [([5, 7, 9, 12, 13, 14, 15, 16], -90, 90), (_TEMPERERAT, -36, 34)], ["Subtropisk", "Subtropiskt", "Subtropiskt klimat"],
+     "Varma somrar och milda vintrar. Här finns torra öknar som Sahara men också fuktiga områden som södra Kina"),
+    ("TE", "Tempererade zonen", "Klimatzoner", "#93C873", [([*range(18, 30)], -90, 90), (_TEMPERERAT, -90, -36), (_TEMPERERAT, 34, 90)], ["Tempererad", "Tempererat", "Tempererat klimat"],
+     "Tydliga årstider, och kallare vintrar ju längre från havet man kommer. Hit hör nästan hela Sverige"),
+    ("PO", "Polara zonen", "Klimatzoner", "#8DBDF0", [([30, 31], -90, -50), ([30, 31], 50, 90)], ["Polar", "Polarzonen", "Polart", "Polarklimat"],
+     "Kallt året runt. Inte ens den varmaste månaden når 10 grader i medeltal"),
+    ("BE", "Bergsklimat", "Klimatzoner", "#B79C8C", [([30, 31], -50, 50)], ["Höjdklimat", "Höglandsklimat"],
+     "Så högt över havet att det är kallt, fast trakten runt om är varmare. Till exempel Tibet och Anderna"),
+]
+VAXTZONER = [
+    ("RE", "Tropisk regnskog", "Skog", "#1F8A55", [([1, 14], -90, 90)], ["Regnskog", "Djungel"],
+     "Varmt och fuktigt året runt. Här finns fler växter och djur än någon annanstans på land"),
+    ("LO", "Lövskog och blandskog", "Skog", "#8CCB6E", [([4, 16], -90, 90)], ["Lövskog", "Blandskog"],
+     "På de flesta håll fäller träden löven inför vintern. Hit hör södra Sverige"),
+    ("BA", "Barrskog", "Skog", "#3C7D86", [([5, 6], -90, 90)], ["Taiga", "Tajga", "Barrskogsbältet"],
+     "Gran, tall och andra träd som tål långa, kalla vintrar. I norr kallas skogen taiga. Hit hör en stor del av Sverige"),
+    ("ME", "Medelhavsväxtlighet", "Gräs och buskar", "#DC8C62", [([12], -90, 90)], ["Medelhavsvegetation", "Medelhavsklimat", "Medelhavsväxter"],
+     "Buskar och träd som tål torra somrar, till exempel oliv. Finns också i Kalifornien, Chile, Sydafrika och Australien"),
+    ("SA", "Savann", "Gräs och buskar", "#DDB23F", [([2, 3, 7], -90, 90), ([9], -30, 30)], ["Savannen"],
+     "Gräs med glesa träd. Varmt året runt, med en regntid och en torrtid"),
+    ("ST", "Stäpp", "Gräs och buskar", "#CEDC72", [([8], -90, 90), ([9], -90, -30), ([9], 30, 90)], ["Stäppen", "Prärie", "Pampas", "Grässtäpp"],
+     "Vida gräsmarker där det regnar för lite för skog. Kallas prärie i Nordamerika och pampas i Sydamerika"),
+    ("OK", "Öken och halvöken", "Torrt eller kallt", "#F7E6B0", [([13], -90, 90)], ["Öken", "Halvöken"],
+     "Så torrt att bara få växter klarar sig. Det finns både heta och kalla öknar"),
+    ("TU", "Tundra", "Torrt eller kallt", "#C2AED6", [([11], -90, 90)], ["Tundran"],
+     "För kallt för träd. Mossa, lavar och låga buskar växer här, och marken under är ofta frusen året runt"),
+    ("BV", "Bergsväxtlighet", "Torrt eller kallt", "#A8958A", [([10], -90, 90)], ["Bergsvegetation", "Högfjäll", "Alpin växtlighet"],
+     "Gräs och låga växter högt uppe i bergen, till exempel i Tibet och Anderna"),
+    ("IS", "Inlandsis", "Torrt eller kallt", "#BDE8F5", [([15], -90, 90)], ["Is", "Isen", "Glaciär", "Glaciärer"],
+     "Tjock is som ligger kvar året runt. Nästan inget växer här. Finns på Grönland och Antarktis"),
+]
 
 
 def karta(namn, i, runt, grupper, mitt, fonster, blad, hav, floder, berg, toppar, aven, **mer):

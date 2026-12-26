@@ -68,8 +68,8 @@ function skapa(u) {
 function nyKarta() {
   if (vy) vy.stang();
   ritaTyper();
-  $('larar-kalla').hidden = !medPlattor(utkast.typ);
-  $('larar-kalla').textContent = PLATTKALLA + '.';
+  $('larar-kalla').hidden = !kallaFor(utkast.typ);
+  $('larar-kalla').textContent = kallaFor(utkast.typ) + '.';
   const medlem = utkast.typ === 'medlem';
   vy = Kartvy($('larar-karta'), medlem ? { typ: 'lander', urval: mojliga('lander'), klickbara: [] } : { typ: utkast.typ, urval: mojliga(utkast.typ), klick: vaxla });
   $('karttips').textContent = 'Klicka på kartan för att lägga till eller ta bort.';
@@ -232,10 +232,11 @@ function blad(u, facit) {
   const svg = svgElement('svg', { viewBox: `0 0 ${KARTA.bredd} ${KARTA.hojd}` }, div);
   svgElement('rect', { class: 'hav', width: KARTA.bredd, height: KARTA.hojd }, svg);
   ritaPlatser(svg, typ, u.urval, () => {});
-  const platser = ids.map((id, i) => {
-    const { x, y, form, liten } = plats(typ, id), prick = form === 'prick' || !!liten;
+  if (facit && arZon(typ)) svg.classList.add('fargad');
+  const platser = ids.flatMap((id, i) => {
+    const { x, y, form, liten, delar = [] } = plats(typ, id), prick = form === 'prick' || !!liten;
     if (prick) svgElement('circle', { class: form === 'prick' ? 'stad' : 'markor', cx: x, cy: y, r: 4 }, svg);
-    return { nr: i + 1, x, y, prick, bredvid: arNara() && form === 'sjo' };
+    return [{ nr: i + 1, x, y, prick, bredvid: arNara() && form === 'sjo' }, ...delar.map(d => ({ nr: i + 1, ...d }))];    // en zon har sitt nummer på varje större del
   });
   if (facit) {
     const satta = placeraSiffror(platser);
@@ -248,10 +249,14 @@ function blad(u, facit) {
     const li = document.createElement('li'), b = document.createElement('b'); b.textContent = i + 1;
     li.append(b);
     if (flaggor) li.append(flaggbild(typ, id, facit));
+    if (arZon(typ)) {
+      const ruta = svgElement('svg', { class: 'fargruta', viewBox: '0 0 10 10' }, li);
+      svgElement('rect', { width: 10, height: 10, fill: facit ? plats(typ, id).farg : 'none' }, ruta);
+    }
     if (!flaggor || facit) li.append(namnPa(typ, id));
     lista.append(li);
   });
-  const kalla = document.createElement('p'); kalla.className = 'kalla'; kalla.textContent = `Kartdata: Natural Earth${typ === 'landskap' ? ' och Lantmäteriet (via github.com/perliedman/svenska-landskap)' : ''}${medPlattor(typ) ? `. ${PLATTKALLA}` : ''}. Skapad av Patrick Tegnefur.`;
+  const kalla = document.createElement('p'); kalla.className = 'kalla'; kalla.textContent = `Kartdata: Natural Earth${typ === 'landskap' ? ' och Lantmäteriet (via github.com/perliedman/svenska-landskap)' : ''}${kallaFor(typ) && `. ${kallaFor(typ)}`}. Skapad av Patrick Tegnefur.`;
   div.append(lista, kalla);
   div.prepend(huvud);
   return div;

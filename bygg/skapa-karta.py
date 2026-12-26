@@ -3,10 +3,12 @@
 Behövs bara om kartorna ska ändras. Verktyget använder de färdiga filerna.
 Vilka länder, hav, floder och berg som är med väljs i underlag.py.
 
-1. pip install shapely
+1. pip install shapely scipy rasterio pillow pyshp
 2. Ladda ned filerna i KALLOR (Natural Earth, fria att använda) till en mapp från
    https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
    Plattorna (PB2002_plates.json och PB2002_boundaries.json) kommer från https://github.com/fraxen/tectonicplates (Peter Bird 2003, licens ODC-BY)
+   Klimatet (kmz_int_reshape.png) ligger i Python-paketet kgcpy 1.1.8 (Rubel med flera 2016, BSD-licens)
+   Växtligheten (Ecoregions2017.shp med sina följefiler) kommer från https://ecoregions.appspot.com (RESOLVE 2017, licens CC BY 4.0)
    Landskapen kommer från https://github.com/perliedman/svenska-landskap (CC0, bygger på Lantmäteriets data)
 3. python skapa-karta.py MAPPEN          alla kartor
    python skapa-karta.py MAPPEN af as    bara Afrika och Asien
@@ -27,6 +29,7 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shap
 from shapely.ops import polylabel, unary_union
 
 import underlag as u
+import zoner
 
 KALLOR = {
     "lander": "ne_50m_admin_0_countries.geojson",
@@ -367,10 +370,18 @@ def gor_lander(blad, mapp):
                 land.update(blad.mitten(fri))
         sara_pa_stader(lander, 3 if blad.ytriktig_varld else 9)
     med = set(u.alla(k["grupper"]).split())
+    if blad.kod == "sa":
+        former["GUF"] = max(bitar(former["FRA"]), key=lambda d: d.area)       # resten av Frankrike här är öar i Karibien
+        former["FRA"] = former["FRA"].difference(former["GUF"])
+    nyfikna = []
+    for kod in u.NYFIKNA_PA.get(blad.kod, "").split():
+        namn, om, omstritt = u.NYFIKNA[kod]
+        nyfikna.append({"id": kod, "namn": namn, "om": om, **({"omstritt": True} if omstritt else {}), **blad.mitten(former[kod]), "d": bana(former[kod])})
+        med.add(kod)
     ovriga = "".join(bana(g) for kod, g in former.items() if kod not in med)
     storst = 3 if blad.europa else 0 if blad.ytriktig_varld else 1
     sjoar = "".join(bana(blad.till_blad(shape(f["geometry"]))) for f in las(mapp, "sjoar") if f["properties"]["scalerank"] <= storst)
-    return {"lander": lander, "ovriga": ovriga, "sjoar": sjoar}
+    return {"lander": lander, "ovriga": ovriga, **({"nyfikna": nyfikna} if nyfikna else {}), "sjoar": sjoar}
 
 
 def gor_sverige(blad, mapp):
@@ -698,6 +709,21 @@ def gor_projektioner(mapp):
     print(f"  {ut.name}: {ut.stat().st_size // 1024} kB")
 
 
+def gor_zonkartor(blad, mapp):
+    """Klimatzoner och växtlighet. Varje zon har en färg, och alla större delar har en egen plats för nummer i facit."""
+    land = blad.till_blad(unary_union(list(varldens_lander(mapp).values())))
+    klimat = zoner.klimatrutor(mapp)
+    karta = {}
+    for typ, tabell, rutor, jamna in (("klimat", u.KLIMATZONER, klimat, 2.6), ("vaxter", u.VAXTZONER, zoner.vegetationsrutor(mapp, klimat), 2)):
+        ytor = zoner.gor_zoner(blad, rutor, {kod: regler for kod, _, _, _, regler, _, _ in tabell}, jamna)
+        karta[typ] = []
+        for kod, namn, grupp, farg, _, aven, info in tabell:
+            delar = sorted((d for d in bitar(ytor[kod].intersection(land)) if d.area > 60), key=lambda d: -d.area)
+            karta[typ].append({"id": kod, "namn": namn, "grupp": grupp, "farg": farg, "aven": aven, "info": info,
+                               **blad.mitten(delar[0]), "delar": [blad.mitten(d) for d in delar[1:]], "d": bana(ytor[kod])})
+    return karta
+
+
 def main(mapp, koder):
     if not koder or "projektioner" in koder:
         gor_projektioner(mapp)
@@ -716,12 +742,12 @@ def main(mapp, koder):
         if "oar" in k:
             karta["oar"] = gor_oar(blad, mapp)
         if "risker" in k:
-            karta |= {**gor_risker(blad, mapp), "granser": gor_plattgranser(blad, mapp), **gor_gradnat(blad)}
+            karta |= {**gor_risker(blad, mapp), "granser": gor_plattgranser(blad, mapp), **gor_gradnat(blad), **gor_zonkartor(blad, mapp)}
         for typ, namn in {**k["aven"], **(u.RISKER_AVEN if "risker" in k else {})}.items():
             platser = {p["id"]: p for p in karta[typ]}
             for plats, lista in namn.items():
                 platser[plats]["aven"] = lista
-        for typ in ["lander", "landskap", "lan", "delstater", "statshuvudstader", "orter", "oar", "hav", "floder", "berg", "plattor", "vulkaner", "jordbavningar", "sarbara", "granser", "gradlinjer", "koordinater", "tider"]:
+        for typ in ["lander", "landskap", "lan", "delstater", "statshuvudstader", "orter", "oar", "hav", "floder", "berg", "plattor", "vulkaner", "jordbavningar", "sarbara", "granser", "gradlinjer", "koordinater", "tider", "klimat", "vaxter"]:
             plats_koder = [p["id"] for p in karta.get(typ, [])]
             assert len(plats_koder) == len(set(plats_koder)), f"samma kod två gånger bland {typ}"
         if "varldsdelar" in k:

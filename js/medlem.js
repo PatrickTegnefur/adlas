@@ -5,7 +5,8 @@ function startaMedlem(u) {
   if (!lar) val.lage = 'klicka';
   ovning = { u, lage: val.lage, nr: 0 };
   visaLage(val.lage);
-  for (const id of ['pass', 'skrivruta', 'flervalsruta', 'minne', 'hjalplinje', 'inte-med', 'elev-kalla', 'resultat']) $(id).hidden = true;
+  for (const id of ['pass', 'skrivruta', 'flervalsruta', 'minne', 'hjalplinje', 'inte-med', 'omstridda', 'elev-kalla', 'resultat']) $(id).hidden = true;
+  $('zonlista').hidden = true; $('elev').classList.remove('ar-zoner');
   document.querySelectorAll('.risksort, .granssort').forEach(e => { e.hidden = true; });
   document.querySelectorAll('.fragor').forEach(e => { e.hidden = lar; });
   $('larknappar').hidden = !lar;
@@ -19,7 +20,7 @@ function startaMedlem(u) {
 function visaMedlem() {
   const o = ovning, p = o.p = plats('medlem', o.u.urval[o.nr]);
   if (vy) vy.stang();
-  vy = Kartvy($('elev-karta'), { typ: 'lander', urval: mojliga('lander'), klick: o.lage === 'lar' ? larMedlem : svaraMedlem });
+  vy = Kartvy($('elev-karta'), { typ: 'lander', urval: mojliga('lander'), klick: o.lage === 'lar' ? larMedlem : svaraMedlem, nyfiken: n => sagSvar(`${n.namn}. ${n.om}.`) });
   Object.assign(o, { hittade: new Set(), fel: new Set(), klar: false, start: Date.now() });
   $('resultat').hidden = true; visaKlar(false);
   $('visa-resten').hidden = false; $('nasta-uppgift').hidden = true;

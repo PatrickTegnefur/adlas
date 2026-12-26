@@ -40,13 +40,14 @@ Den som kan läsa länken kan se vilka platser som ingår, så sidan passar övn
 - Vilka länder, städer, hav, floder, berg och öar som är med, och vad de heter, står i `bygg/underlag.py`. Kör sedan `bygg/skapa-karta.py`, och `bygg/skapa-startbilder.py` om bilderna på startvyn ska följa med.
 - Kartdata kommer från Natural Earth (fri att använda). Flaggorna kommer från github.com/hjnilsson/country-flags (fria att använda).
 - Jordplattorna kommer från Peter Bird (2003) via github.com/fraxen/tectonicplates (licens ODC-BY, källan ska anges).
+- Klimatzonerna är förenklade efter Köppen och Geigers karta, Rubel med flera (2016), ur Python-paketet kgcpy (BSD). Växtligheten är förenklad efter RESOLVE Ecoregions 2017 (licens CC BY 4.0, källan ska anges). Namn, färger och vad som räknas till varje zon står i `KLIMATZONER` och `VAXTZONER` i `bygg/underlag.py`.
 - Sveriges landskap kommer från github.com/perliedman/svenska-landskap (CC0, bygger på Lantmäteriets data).
 - Åarna i södra Sverige är förenklade linjer som följer orterna längs ån. De står i `EGNA_FLODER` i `underlag.py`.
 - Krim ritas som en del av Ukraina och Golanhöjderna som en del av Syrien, till skillnad från i originaldatan.
 
 ## När du ändrar en fil
 
-Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=7`.
+Webbläsare sparar gamla versioner en stund. Därför slutar länkarna i HTML-filerna på `?v=8`.
 Höj siffran på alla ställen i båda HTML-filerna när du har ändrat en `.js`- eller `.css`-fil.
 
 ## Uppgifter stannar i webbläsaren
